@@ -38,6 +38,7 @@
 <main>
   <h1>🔔 Le mie notifiche</h1>
   <p><a href="area-personale.html">← Area personale</a></p>
+  <button id="leggi-tutte" hidden>Segna tutte come lette</button>
   <div id="elenco">Caricamento notifiche...</div>
   <p id="messaggio" role="status"></p>
 </main>
@@ -53,10 +54,7 @@ async function caricaNotifiche() {
   const elenco = document.getElementById('elenco');
   const messaggio = document.getElementById('messaggio');
 
-  const { data: { session }, error: authError } =
-  await db.auth.getSession();
-
-const user = session?.user;
+  const { data: { user }, error: authError } = await db.auth.getUser();
 
   if (authError || !user) {
     elenco.textContent = 'Accedi per vedere le tue notifiche.';
@@ -75,6 +73,17 @@ const user = session?.user;
     return;
   }
 
+  const tutte = document.getElementById('leggi-tutte');
+  tutte.hidden = !data.some(n => !n.letta);
+  tutte.onclick = async () => {
+    tutte.disabled = true;
+    try {
+      const {error} = await db.from('notifiche').update({letta:true}).eq('utente_id',user.id).eq('letta',false);
+      if(error) { messaggio.textContent = 'Impossibile aggiornare le notifiche.'; return; }
+      await caricaNotifiche();
+      messaggio.textContent = 'Tutte le notifiche sono state segnate come lette.';
+    } finally { tutte.disabled = false; }
+  };
   elenco.replaceChildren();
 
   if (!data.length) {
@@ -118,6 +127,8 @@ const user = session?.user;
 
         scheda.classList.add('letta');
         pulsante.remove();
+        n.letta = true;
+        tutte.hidden = !data.some(item => !item.letta);
         messaggio.textContent = 'Notifica segnata come letta.';
       };
 
