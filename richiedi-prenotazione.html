@@ -53,6 +53,7 @@
 <main>
   <h1>🐾 Richiedi prenotazione</h1>
   <p>Organizza la custodia del tuo animale.</p>
+  <p><a href="cerca-custodi.html">← Torna alla ricerca</a></p>
 
   <form id="modulo">
     <label for="animale">Il tuo animale</label>
@@ -103,6 +104,11 @@
     new URLSearchParams(location.search).get('custode');
 
   let utenteId = null;
+  const dataLocale = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; };
+  const inizioInput = document.getElementById('inizio');
+  const fineInput = document.getElementById('fine');
+  inizioInput.min = fineInput.min = dataLocale();
+  inizioInput.addEventListener('change', () => { fineInput.min = inizioInput.value || dataLocale(); if (fineInput.value && fineInput.value < fineInput.min) fineInput.value = ''; });
 
   async function avvia() {
     const { data: { user }, error } =
@@ -164,7 +170,7 @@
     const inizio = document.getElementById('inizio').value;
     const fine = document.getElementById('fine').value;
 
-    const oggi = new Date().toLocaleDateString('en-CA');
+    const oggi = dataLocale();
 
     if (inizio < oggi || fine < inizio) {
       stato.textContent = 'Controlla le date inserite.';
@@ -197,7 +203,12 @@
     stato.textContent =
       '✅ Richiesta inviata! Attendi la risposta del custode.';
     modulo.reset();
-    invia.disabled = false;
+    fineInput.min = dataLocale();
+    invia.disabled = true;
+    const link = document.createElement('a');
+    link.href = 'le-mie-prenotazioni.html';
+    link.textContent = ' Vai alle mie prenotazioni';
+    stato.appendChild(link);
   });
 
   avvia();
