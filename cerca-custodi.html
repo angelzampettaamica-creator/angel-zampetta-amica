@@ -44,7 +44,7 @@
   <p>Trova qualcuno che si prenda cura del tuo animale.</p>
 
   <label for="comune">Comune o più comuni</label><br><input id="comune" placeholder="Es. Palosco, Grumello del Monte"><p style="font-size:14px">Puoi inserire fino a 10 comuni separati da virgole.</p>
-  <div style="margin:15px 0"><label for="inizio">Dal (facoltativo)</label><br><input type="date" id="inizio"><br><label for="fine">Al</label><br><input type="date" id="fine"></div><button id="cerca">Cerca</button>
+  <label for="raggio">Raggio di ricerca (pilota zona Bergamo–Brescia)</label><br><select id="raggio" style="padding:12px;border-radius:8px"><option value="0">Solo comuni indicati</option><option value="5">5 km</option><option value="10">10 km</option><option value="20">20 km</option><option value="50">50 km</option></select><p style="font-size:14px">Il raggio usa un elenco locale sperimentale, non ancora tutti i comuni italiani.</p><div style="margin:15px 0"><label for="inizio">Dal (facoltativo)</label><br><input type="date" id="inizio"><br><label for="fine">Al</label><br><input type="date" id="fine"></div><button id="cerca">Cerca</button>
 
   <div id="risultati"></div>
 <section id="zona-mappa" hidden style="margin-top:20px"><h2>📍 Comuni dei custodi</h2><p>Posizione indicativa del comune, non dell'abitazione.</p><div id="scelta-mappa"></div><p>La mappa esterna viene caricata soltanto su richiesta.</p><iframe id="mappa-comune" title="Mappa del comune" hidden style="width:100%;height:360px;border:0;border-radius:12px" referrerpolicy="no-referrer" loading="lazy"></iframe></section>
@@ -57,6 +57,8 @@
     'sb_publishable_g05v_CHcx1c-ua7J36IKog_nnTxaJUB'
   );
 
+  const centri={'palosco':[45.59,9.84],'grumello del monte':[45.64,9.88],'telgate':[45.63,9.85],'chiuduno':[45.65,9.85],'palazzolo sull\'oglio':[45.60,9.89],'castelli calepio':[45.64,9.90],'capriolo':[45.64,9.93],'credaro':[45.66,9.93],'bolgare':[45.64,9.82],'calcinate':[45.62,9.80],'romano di lombardia':[45.52,9.75],'bergamo':[45.70,9.67],'treviglio':[45.52,9.59],'brescia':[45.54,10.22]};
+  function distanza(a,b){const rad=x=>x*Math.PI/180;const h=Math.sin(rad(b[0]-a[0])/2)**2+Math.cos(rad(a[0]))*Math.cos(rad(b[0]))*Math.sin(rad(b[1]-a[1])/2)**2;return 6371*2*Math.asin(Math.sqrt(Math.min(1,h)));}
   document.getElementById('cerca').addEventListener('click', async () => {
     const comune = document.getElementById('comune').value.trim();
     const risultati = document.getElementById('risultati');
@@ -78,7 +80,10 @@
     if(!user){risultati.textContent='Accedi per cercare un custode.';return;}
     const comuni=[...new Set(comune.split(',').map(s=>s.trim().toLowerCase()).filter(Boolean))];
     if(!comuni.length||comuni.length>10||comuni.some(s=>/[%_]/.test(s))){risultati.textContent='Inserisci da 1 a 10 nomi di comuni validi.';return;}
-    const risposte=await Promise.all(comuni.map(c=>inizio ? supabaseClient.rpc('cerca_custodi_disponibili',{p_comune:c,p_inizio:inizio,p_fine:fine}) : supabaseClient.from('custodi_ricerca').select('animali, servizio, descrizione, comune, id, nome').ilike('comune',c).neq('id',user.id)));
+    const raggio=Number(document.getElementById('raggio').value);
+    let distanze=null, comuniRicerca=comuni;
+    if(raggio){if(comuni.length!==1||!centri[comuni[0]]){risultati.textContent='Per il raggio pilota inserisci un solo comune supportato: '+Object.keys(centri).join(', ')+'.';return;}distanze=new Map(Object.entries(centri).map(([nome,pos])=>[nome,distanza(centri[comuni[0]],pos)]).filter(([,km])=>km<=raggio));comuniRicerca=[...distanze.keys()];}
+    const risposte=await Promise.all(comuniRicerca.map(c=>inizio ? supabaseClient.rpc('cerca_custodi_disponibili',{p_comune:c,p_inizio:inizio,p_fine:fine}) : supabaseClient.from('custodi_ricerca').select('animali, servizio, descrizione, comune, id, nome').ilike('comune',c).neq('id',user.id)));
     const error=risposte.find(r=>r.error)?.error;
     const data=[...new Map(risposte.flatMap(r=>r.data||[]).map(c=>[c.id,c])).values()];
 
@@ -102,12 +107,14 @@
       b.onclick=()=>{frame.src='https://maps.google.com/maps?q='+encodeURIComponent(nome+', Italia')+'&output=embed';frame.hidden=false;};scelta.appendChild(b);
     }
     const {data: valutazioni,error: erroreValutazioni}=await supabaseClient.rpc('valutazioni_custodi',{p_ids:data.map(c=>c.id)});
+    if(distanze)data.sort((a,b)=>(distanze.get(a.comune.trim().toLowerCase())??Infinity)-(distanze.get(b.comune.trim().toLowerCase())??Infinity));
     data.forEach(custode => {
       const scheda = document.createElement('div');
       scheda.className = 'custode';
 
       const titolo = document.createElement('h3');
      titolo.textContent = '🐶 ' + (custode.nome || 'Custode') + ' - ' + custode.comune;
+      if(distanze){const km=distanze.get(custode.comune.trim().toLowerCase());if(km!==undefined)titolo.textContent+=' · circa '+Math.round(km)+' km';}
       const animali = document.createElement('p');
       animali.textContent = 'Animali: ' + (custode.animali || 'Non specificati');
 
