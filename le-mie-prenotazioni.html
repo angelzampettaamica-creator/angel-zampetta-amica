@@ -147,6 +147,7 @@ async function caricaLista(campoId, contenitore, ricevuta) {
     return filtro==='tutte'||filtro===gruppo;
   });
   if(!visibili.length){contenitore.textContent='Nessuna prenotazione in questa sezione.';return;}
+  const {data:eventi,error:erroreEventi}=await db.from('eventi_prenotazione').select('prenotazione_id,stato,avvenuto_il').in('prenotazione_id',visibili.map(p=>p.id)).order('avvenuto_il');
   for (const p of visibili) {
     const scheda = elemento('div', '');
     scheda.className = 'card';
@@ -230,6 +231,12 @@ if (!ricevuta) {
     );
     stato.className = 'stato';
     scheda.appendChild(stato);
+    campo(scheda,'Codice prenotazione',p.id);
+    const cronologia=document.createElement('details');cronologia.append(elemento('summary','Cronologia della prenotazione'));
+    campo(cronologia,'Richiesta inviata',p.created_at?new Date(p.created_at).toLocaleString('it-IT',{timeZone:'Europe/Rome'}):'Non disponibile');
+    if(erroreEventi)cronologia.append(elemento('p','Cronologia temporaneamente non disponibile.'));
+    else {const passaggi=(eventi||[]).filter(e=>e.prenotazione_id===p.id&&e.stato!=='in_attesa');for(const e of passaggi)campo(cronologia,etichette[e.stato]||e.stato,new Date(e.avvenuto_il).toLocaleString('it-IT',{timeZone:'Europe/Rome'}));if(p.stato!=='in_attesa'&&!passaggi.length)cronologia.append(elemento('p','Orario del cambio di stato non registrato nella versione precedente.'));}
+    scheda.append(cronologia);
 
     if (ricevuta && p.stato === 'in_attesa') {
       const accetta = elemento('button', '✅ Accetta');
