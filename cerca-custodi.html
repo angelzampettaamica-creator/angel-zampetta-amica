@@ -87,6 +87,7 @@
       return;
     }
 
+    const {data: valutazioni,error: erroreValutazioni}=await supabaseClient.rpc('valutazioni_custodi',{p_ids:data.map(c=>c.id)});
     data.forEach(custode => {
       const scheda = document.createElement('div');
       scheda.className = 'custode';
@@ -123,7 +124,10 @@ prenota.style.backgroundColor = '#26734c';
 prenota.style.color = 'white';
 prenota.style.borderRadius = '8px';
 prenota.style.textDecoration = 'none';
-      scheda.append(titolo, animali, servizio, descrizione, contatta, prenota);
+      const reputazione=document.createElement('p');
+      const v=valutazioni?.find(r=>r.custode_id===custode.id);
+      reputazione.textContent=erroreValutazioni?'Valutazioni non disponibili':v?'★ '+Number(v.media).toLocaleString('it-IT')+'/5 · '+v.numero+' recensioni':'Nessuna recensione ancora';
+      scheda.append(titolo, reputazione, animali, servizio, descrizione, contatta, prenota);
       risultati.appendChild(scheda);
     });
   });
