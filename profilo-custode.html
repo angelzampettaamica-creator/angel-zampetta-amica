@@ -50,7 +50,7 @@
 <a href="area-personale.html">← Torna all'Area personale</a>
 
     <h1>🐾 Profilo Custode</h1>
-<section><h2>Foto del profilo</h2><p>Facoltativa, visibile agli utenti registrati. JPG, PNG o WebP, massimo 5 MB.</p><img id="foto-anteprima" alt="Foto del custode" hidden style="width:120px;height:120px;object-fit:cover;border-radius:50%"><input type="file" id="foto-file" accept="image/jpeg,image/png,image/webp"><button type="button" id="foto-carica">Carica o sostituisci foto</button> <button type="button" id="foto-rimuovi">Elimina foto</button><p id="foto-esito" role="status"></p></section>
+<section><span id="avatar-mio"></span><h3>Foto profilo</h3><select id="avatar-simbolo" aria-label="Scegli avatar"><option>👤</option><option>🐶</option><option>🐱</option><option>🐾</option><option>🦋</option><option>🌻</option><option>🌳</option><option>🌈</option></select><button id="avatar-salva">Salva simbolo</button><p><input id="avatar-file" type="file" accept="image/jpeg,image/png,image/webp"></p><button id="avatar-carica">Carica foto</button><p>Solo immagini appropriate, senza nudità, violenza o contenuti offensivi. Massimo 5 MB.</p><p id="avatar-esito" role="status"></p></section>
     <p>Raccontaci come puoi prenderti cura degli animali.</p>
 
     <label>Quali animali puoi accudire?</label>
@@ -84,7 +84,7 @@
 
   <button id="salva-profilo" type="button">💚 Salva il mio profilo custode</button>
   <hr><h2>📅 Le mie disponibilità</h2><p>Salva prima il profilo custode. Indica i giorni in cui non sei disponibile.</p><form id="periodo"><label for="dal">Dal</label><input id="dal" type="date" required><label for="al">Al</label><input id="al" type="date" required><button id="aggiungi" disabled>Aggiungi indisponibilità</button></form><p id="esito-periodo" role="status"></p><div id="periodi"></div></main>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="avatar.js?v=2"></script>
 
 <script>
   const cani = document.getElementById('cani');
@@ -154,13 +154,7 @@ async function caricaProfiloCustode() {
   document.getElementById('comune').value = profilo.comune || '';
   }
   caricaProfiloCustode();
-const foto=document.getElementById('foto-anteprima'), fileFoto=document.getElementById('foto-file'), esitoFoto=document.getElementById('foto-esito'), caricaFoto=document.getElementById('foto-carica'), eliminaFoto=document.getElementById('foto-rimuovi');
-const archivioFoto=supabaseClient.storage.from('foto-custodi');
-async function percorsoFoto(){const {data:{user}}=await supabaseClient.auth.getUser();return user?user.id+'/profilo':null;}
-async function mostraFoto(){const path=await percorsoFoto();if(!path)return;const {data,error}=await archivioFoto.createSignedUrl(path,600);foto.hidden=!!error;if(!error)foto.src=data.signedUrl;else foto.removeAttribute('src');}
-foto.onerror=()=>{foto.hidden=true;};
-async function gestisciFoto(rimuovi){caricaFoto.disabled=eliminaFoto.disabled=true;try{const path=await percorsoFoto();if(!path){esitoFoto.textContent='Accedi prima di continuare.';return;}let risultato;if(rimuovi){if(!confirm('Eliminare la fotografia?'))return;risultato=await archivioFoto.remove([path]);}else{const file=fileFoto.files[0];if(!file||!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>5242880){esitoFoto.textContent='Scegli una foto JPG, PNG o WebP fino a 5 MB.';return;}risultato=await archivioFoto.upload(path,file,{upsert:true,contentType:file.type,cacheControl:'60'});}if(risultato.error){esitoFoto.textContent='Operazione non riuscita: '+risultato.error.message;return;}fileFoto.value='';esitoFoto.textContent=rimuovi?'Foto eliminata.':'Foto salvata.';await mostraFoto();}finally{caricaFoto.disabled=eliminaFoto.disabled=false;}}
-caricaFoto.onclick=()=>gestisciFoto(false);eliminaFoto.onclick=()=>gestisciFoto(true);mostraFoto();
+(async()=>{const {data:{user}}=await supabaseClient.auth.getUser();if(!user)return;const db=supabaseClient,el=id=>document.getElementById(id),bucket=db.storage.from('avatar-utenti'),path=user.id+'/profilo';await mostraAvatar(db,user.id,el('avatar-mio'));async function salva(simbolo){const {error}=await db.from('avatar_utenti').upsert({utente_id:user.id,simbolo});if(error)throw error;await mostraAvatar(db,user.id,el('avatar-mio'));}async function azione(f){el('avatar-salva').disabled=el('avatar-carica').disabled=true;try{await f();el('avatar-esito').textContent='Avatar aggiornato.';}catch(e){el('avatar-esito').textContent='Operazione non riuscita.';}finally{el('avatar-salva').disabled=el('avatar-carica').disabled=false;}}el('avatar-salva').onclick=()=>azione(async()=>{await salva(el('avatar-simbolo').value);await bucket.remove([path]);});el('avatar-carica').onclick=()=>azione(async()=>{const file=el('avatar-file').files[0];if(!file||!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>5242880)throw Error('File');const {error}=await bucket.upload(path,file,{upsert:true,contentType:file.type});if(error)throw error;await salva('foto');});})();
 const periodi=document.getElementById('periodi'), esito=document.getElementById('esito-periodo'), aggiungi=document.getElementById('aggiungi'), dal=document.getElementById('dal'), al=document.getElementById('al');
 let custodeCorrente;
 dal.onchange=()=>{al.min=dal.value;if(al.value<dal.value)al.value='';};
