@@ -134,7 +134,7 @@ async function caricaLista(campoId, contenitore, ricevuta) {
     return;
   }
 
-  const {data: recensioni,error: erroreRecensioni}=await db.from('recensioni').select('prenotazione_id,voto,commento').in('prenotazione_id',data.map(p=>p.id));
+  const {data: recensioni,error: erroreRecensioni}=await db.from('recensioni').select('prenotazione_id,voto,commento,created_at').in('prenotazione_id',data.map(p=>p.id));
   const oggi=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Rome',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
   const filtro=document.getElementById('filtro').value;
   const {data: nascoste,error: erroreArchivio}=await db.from("prenotazioni_nascoste").select("prenotazione_id").eq("utente_id",utenteId);
@@ -147,7 +147,7 @@ async function caricaLista(campoId, contenitore, ricevuta) {
     return filtro==='tutte'||filtro===gruppo;
   });
   if(!visibili.length){contenitore.textContent='Nessuna prenotazione in questa sezione.';return;}
-  const {data:eventi,error:erroreEventi}=await db.from('eventi_prenotazione').select('prenotazione_id,stato,avvenuto_il').in('prenotazione_id',visibili.map(p=>p.id)).order('avvenuto_il');
+  const {data:eventi,error:erroreEventi}=await db.from('eventi_prenotazione').select('prenotazione_id,stato,avvenuto_il,autore_id').in('prenotazione_id',visibili.map(p=>p.id)).order('avvenuto_il');
   for (const p of visibili) {
     const scheda = elemento('div', '');
     scheda.className = 'card';
@@ -231,12 +231,12 @@ if (!ricevuta) {
     );
     stato.className = 'stato';
     scheda.appendChild(stato);
-    campo(scheda,'Codice prenotazione',p.id);
+    const codice=elemento('p','Codice prenotazione: '+p.id);codice.style.fontSize='12px';scheda.append(codice);
     const cronologia=document.createElement('details');cronologia.append(elemento('summary','Cronologia della prenotazione'));
     campo(cronologia,'Richiesta inviata',p.created_at?new Date(p.created_at).toLocaleString('it-IT',{timeZone:'Europe/Rome'}):'Non disponibile');
     if(erroreEventi)cronologia.append(elemento('p','Cronologia temporaneamente non disponibile.'));
-    else {const passaggi=(eventi||[]).filter(e=>e.prenotazione_id===p.id&&e.stato!=='in_attesa');for(const e of passaggi)campo(cronologia,etichette[e.stato]||e.stato,new Date(e.avvenuto_il).toLocaleString('it-IT',{timeZone:'Europe/Rome'}));if(p.stato!=='in_attesa'&&!passaggi.length)cronologia.append(elemento('p','Orario del cambio di stato non registrato nella versione precedente.'));}
-    scheda.append(cronologia);
+    else {const passaggi=(eventi||[]).filter(e=>e.prenotazione_id===p.id&&e.stato!=='in_attesa');for(const e of passaggi)campo(cronologia,(etichette[e.stato]||e.stato)+' — '+(e.autore_id===p.proprietario_id?'Proprietario':e.autore_id===p.custode_id?'Custode':'Sistema'),new Date(e.avvenuto_il).toLocaleString('it-IT',{timeZone:'Europe/Rome'}));if(p.stato!=='in_attesa'&&!passaggi.length)cronologia.append(elemento('p','Orario del cambio di stato non registrato nella versione precedente.'));}
+    cronologia.style.cssText='padding:10px;background:#f2f8f4;border-radius:8px;margin:12px 0';scheda.append(cronologia);
 
     if (ricevuta && p.stato === 'in_attesa') {
       const accetta = elemento('button', '✅ Accetta');
@@ -266,7 +266,7 @@ if (!ricevuta) {
     if(p.stato==='accettata' && p.data_fine<oggi){
       stato.textContent='Periodo previsto terminato';
       const recensione=recensioni?.find(r=>r.prenotazione_id===p.id);
-      if(recensione){campo(scheda,'Recensione','★'.repeat(recensione.voto)+' '+recensione.voto+'/5');if(recensione.commento)campo(scheda,'Commento',recensione.commento);}
+      if(recensione){campo(scheda,'Recensione','★'.repeat(recensione.voto)+' '+recensione.voto+'/5');if(recensione.commento)campo(scheda,'Commento',recensione.commento);if(recensione.created_at)campo(scheda,'Recensione pubblicata il',new Date(recensione.created_at).toLocaleString('it-IT',{timeZone:'Europe/Rome'}));}
       else if(!ricevuta&&!erroreRecensioni){
         const form=document.createElement('form');
         const voto=document.createElement('fieldset');voto.append(elemento('legend','Valutazione'));
