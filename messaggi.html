@@ -47,7 +47,8 @@
     }
     #stato { margin-top: 12px; }
     .nav-chat{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}.nav-chat a,.ritorno{color:#176b52;text-decoration:none;padding:9px 12px;border-radius:8px;background:#e1eee5;font-size:14px}.nav-chat a[aria-current]{background:#176b52;color:white}.ritorno{display:inline-block;margin-bottom:8px}a:focus-visible{outline:2px solid #176b52;outline-offset:3px}
-  </style>
+  .riga-messaggio{display:flex;align-items:flex-start;gap:8px;margin:12px 0}.riga-mia{flex-direction:row-reverse}.riga-messaggio .avatar-utente{width:34px;height:34px;font-size:19px;margin:0}.riga-messaggio .messaggio{margin:0;max-width:80%;min-width:0}.messaggio strong,.messaggio small{display:block;font-size:12px}.messaggio small{margin-top:5px;color:#52675a;text-align:right}
+</style>
 </head>
 <body>
 <main>
@@ -64,7 +65,7 @@
   <button id="invia">Invia messaggio</button>
 </main>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="avatar.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="avatar.js?v=6"></script>
 <script>
   const supabaseClient = supabase.createClient(
     'https://svudedpkugiehiezfupd.supabase.co',
@@ -80,6 +81,7 @@
     new URLSearchParams(location.search).get('destinatario');
 
   let utenteId = null;
+const avatarMittenti=new Map();
 let nomeDestinatario = 'Altro utente';
   async function avvia() {
     const { data: { user }, error } =
@@ -109,6 +111,7 @@ if (!erroreNome && profiloChat?.nome) {
     }
 
     document.getElementById('nome-chat').textContent=nomeDestinatario;mostraAvatar(supabaseClient,destinatarioId,document.getElementById('avatar-chat'));
+    await Promise.all([utenteId,destinatarioId].map(async id=>{const a=document.createElement('span');await mostraAvatar(supabaseClient,id,a);avatarMittenti.set(id,a);}));
     stato.textContent = 'Conversazione privata';
     await caricaMessaggi();
   }
@@ -134,8 +137,13 @@ if (!erroreNome && profiloChat?.nome) {
       const elemento = document.createElement('div');
       elemento.className = 'messaggio' +
         (messaggio.mittente_id === utenteId ? ' mio' : '');
-     elemento.textContent = (messaggio.mittente_id === utenteId ? 'Tu: ' : nomeDestinatario + ': ') + messaggio.testo;
-      conversazione.appendChild(elemento);
+      const mio=messaggio.mittente_id===utenteId;
+      const riga=document.createElement('div');riga.className='riga-messaggio'+(mio?' riga-mia':'');
+      const avatar=avatarMittenti.get(messaggio.mittente_id)?.cloneNode(true);
+      const nome=document.createElement('strong');nome.textContent=mio?'Tu':nomeDestinatario;
+      const corpo=document.createElement('div');corpo.textContent=messaggio.testo;corpo.style.whiteSpace='pre-wrap';
+      const ora=document.createElement('small');ora.textContent=new Date(messaggio.created_at).toLocaleString('it-IT',{timeZone:'Europe/Rome',dateStyle:'short',timeStyle:'short'});
+      elemento.append(nome,corpo,ora);if(avatar)riga.append(avatar);riga.append(elemento);conversazione.append(riga);
     }
   }
 
