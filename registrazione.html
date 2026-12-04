@@ -60,7 +60,7 @@
 
       <button type="submit">Registrati</button>
     </form>
-    <p id="messaggio" role="status"></p>
+    <p id="messaggio" role="status"></p><p>Hai già confermato la tua email? <a href="accesso.html">Accedi</a></p>
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -70,6 +70,14 @@
 
   const supabaseClient = supabase.createClient(supabaseUrl, supabaseKey);
 
+  const callback = new URLSearchParams(location.hash.slice(1));
+  if(callback.has('access_token') && callback.get('type') === 'signup'){
+    document.getElementById('registrazione').hidden=true;
+    supabaseClient.auth.getSession().then(({data,error})=>{
+      if(!error && data.session) location.replace('area-personale.html');
+      else location.replace('accesso.html');
+    });
+  }
   document.getElementById('registrazione').addEventListener('submit', async function (evento) {
     evento.preventDefault();
 
@@ -80,20 +88,24 @@
 
     messaggio.textContent = 'Registrazione in corso...';
 
+    const pulsante = evento.currentTarget.querySelector('button');
+    pulsante.disabled = true;
+    try {
     const { error } = await supabaseClient.auth.signUp({
       email: email,
       password: password,
       options: {
         data: { nome: nome },
-        emailRedirectTo: 'https://angelzampettaamica-creator.github.io/angel-zampetta-amica/registrazione.html'
+        emailRedirectTo: 'https://angelzampettaamica-creator.github.io/angel-zampetta-amica/accesso.html'
       }
     });
 
     if (error) {
-      messaggio.textContent = 'Errore: ' + error.message;
+      messaggio.textContent = error.status === 429 ? 'Attendi un minuto prima di riprovare. Controlla anche la posta ricevuta.' : 'Registrazione non riuscita: ' + error.message;
     } else {
       messaggio.textContent = 'Controlla la tua email per confermare la registrazione!';
     }
+    } catch(e) { messaggio.textContent='Connessione non riuscita. Riprova.'; } finally { pulsante.disabled=false; }
   });
 </script>
 <div style="text-align:center;padding:18px;font-size:14px"><a href="privacy.html">Privacy</a> · <a href="condizioni.html">Condizioni di utilizzo</a> · <a href="community.html">Regole della community</a></div></body>
