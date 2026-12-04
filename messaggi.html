@@ -165,7 +165,7 @@ if (!erroreNome && profiloChat?.nome) {
     invia.disabled = false;
 
     if (error) {
-      stato.textContent = 'Impossibile inviare il messaggio.';
+      stato.textContent = error.code==='P0001' && error.message?.includes('Limite temporaneo raggiunto') ? 'Hai inviato molti messaggi. Attendi fino a un minuto e riprova: il testo è ancora qui.' : 'Impossibile inviare il messaggio.';
       console.error(error);
       return;
     }
