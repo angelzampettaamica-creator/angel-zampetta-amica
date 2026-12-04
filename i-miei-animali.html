@@ -70,7 +70,7 @@
     <input id="peso" type="number" min="0" step="0.1">
 
     <label for="foto">Foto dell'animale</label>
-    <input id="foto" type="file" accept="image/*">
+    <input id="foto" type="file" accept="image/jpeg,image/png,image/webp">
 
     <label for="carattere">Carattere e comportamento</label>
     <textarea id="carattere" rows="4"
@@ -98,11 +98,15 @@
     'sb_publishable_g05v_CHcx1c-ua7J36IKog_nnTxaJUB'
   );
 let animaleInModifica = null;
+let fotoPrecedente = null;
   
 const moduloAnimale = document.getElementById('modulo-animale');
 const pulsanteMostraModulo = document.getElementById('mostra-modulo');
 
 pulsanteMostraModulo.addEventListener('click', () => {
+  animaleInModifica = null; fotoPrecedente = null;
+  for(const id of ['nome','eta','peso','foto','carattere','esigenze']) document.getElementById(id).value='';
+  document.getElementById('specie').value='Cane';
   moduloAnimale.style.display = 'block';
 });
 
@@ -181,8 +185,11 @@ if (animaleInModifica) {
 
 
   if (error) {
+    if(percorsoFoto) await supabaseClient.storage.from('foto-animali').remove([percorsoFoto]);
     alert('Errore nel salvataggio: ' + error.message);
   } else {
+    if(percorsoFoto && fotoPrecedente && fotoPrecedente.startsWith(user.id+'/')) await supabaseClient.storage.from('foto-animali').remove([fotoPrecedente]);
+    fotoPrecedente=null; document.getElementById('foto').value='';
     alert('Animale salvato con successo! 🐾💚');
     
 animaleInModifica = null;
@@ -248,6 +255,7 @@ pulsanteModifica.textContent = '✏️ Modifica';
 pulsanteElimina.textContent = '🗑️ Elimina';
     pulsanteModifica.addEventListener('click', () => {
       animaleInModifica = animale.id;
+      fotoPrecedente=animale.foto_url; document.getElementById('foto').value='';
   document.getElementById('nome').value = animale.nome || '';
   document.getElementById('specie').value = animale.specie || 'Cane';
   document.getElementById('eta').value = animale.eta ?? '';
@@ -276,23 +284,17 @@ if (error) {
   return;
 }
 
+if(animale.foto_url && animale.foto_url.startsWith(user.id+'/')) await supabaseClient.storage.from('foto-animali').remove([animale.foto_url]);
 alert('Animale eliminato con successo!');
 caricaAnimali();
 });
     nome.textContent = animale.nome;
 
-dettagli.innerHTML = `
-  <strong>Specie:</strong> ${animale.specie || 'Non indicata'}<br>
-  <strong>Età:</strong> ${animale.eta ?? 'Non indicata'} anni<br>
-  <strong>Peso:</strong> ${animale.peso ?? 'Non indicato'} kg<br><br>
-  <strong>🐾 Carattere</strong><br>
-  ${animale.carattere || 'Non indicato'}<br><br>
-  <strong>📋 Esigenze particolari</strong><br>
-  ${animale.esigenze || 'Nessuna indicazione'}
-`;
+for(const [label,valore] of [['Specie',animale.specie],['Età',animale.eta],['Peso (kg)',animale.peso],['Carattere',animale.carattere],['Esigenze particolari',animale.esigenze]]){const r=document.createElement('p');const b=document.createElement('strong');b.textContent=label+': ';r.append(b,document.createTextNode(String(valore??'Non indicato')));dettagli.appendChild(r);}
 
 
     scheda.append(nome, dettagli, pulsanteModifica, pulsanteElimina);
+    if(animale.foto_url){const b=document.createElement('button');b.textContent='Rimuovi foto';b.onclick=async()=>{if(!confirm('Rimuovere la foto?'))return;b.disabled=true;const {data,error}=await supabaseClient.from('animali').update({foto_url:null}).eq('id',animale.id).eq('proprietario_id',user.id).select('id');if(error||!data?.length){alert('Rimozione non riuscita.');b.disabled=false;return;}if(animale.foto_url.startsWith(user.id+'/'))await supabaseClient.storage.from('foto-animali').remove([animale.foto_url]);await caricaAnimali();};scheda.appendChild(b);}
     lista.appendChild(scheda);
   });
 }
