@@ -43,12 +43,12 @@
 <h1>🐾 Cerca un custode</h1>
   <p>Trova qualcuno che si prenda cura del tuo animale.</p>
 
-  <label for="comune">Comune o più comuni</label><br><input id="comune" placeholder="Es. Palosco, Grumello del Monte"><p style="font-size:14px">Puoi inserire fino a 10 comuni separati da virgole.</p>
-  <label for="raggio">Raggio di ricerca (pilota zona Bergamo–Brescia)</label><br><select id="raggio" style="padding:12px;border-radius:8px"><option value="0">Solo comuni indicati</option><option value="5">5 km</option><option value="10">10 km</option><option value="20">20 km</option><option value="50">50 km</option></select><p style="font-size:14px">Il raggio usa un elenco locale sperimentale, non ancora tutti i comuni italiani.</p><div style="margin:15px 0"><label for="inizio">Dal (facoltativo)</label><br><input type="date" id="inizio"><br><label for="fine">Al</label><br><input type="date" id="fine"></div><button id="cerca">Cerca</button>
+  <label for="comune">Comune o più comuni</label><br><input id="comune" placeholder="Es. Palermo, Roma, Palosco" list="suggerimenti" autocomplete="off"><datalist id="suggerimenti"></datalist><p style="font-size:14px">Puoi inserire fino a 10 comuni separati da virgole.</p>
+  <label for="raggio">Raggio di ricerca</label><br><select id="raggio" style="padding:12px;border-radius:8px"><option value="0">Solo comuni indicati</option><option value="5">5 km</option><option value="10">10 km</option><option value="20">20 km</option><option value="50">50 km</option></select><p style="font-size:14px">Distanza indicativa in linea d’aria tra i centri dei comuni. Per il raggio scegli un solo comune.</p><div style="margin:15px 0"><label for="inizio">Dal (facoltativo)</label><br><input type="date" id="inizio"><br><label for="fine">Al</label><br><input type="date" id="fine"></div><button id="cerca">Cerca</button>
 
   <div id="risultati"></div>
-<section id="zona-mappa" hidden style="margin-top:20px"><h2>📍 Comuni dei custodi</h2><p>Posizione indicativa del comune, non dell'abitazione.</p><div id="scelta-mappa"></div><p>La mappa esterna viene caricata soltanto su richiesta.</p><iframe id="mappa-comune" title="Mappa del comune" hidden style="width:100%;height:360px;border:0;border-radius:12px" referrerpolicy="no-referrer" loading="lazy"></iframe></section>
-</main>
+<section id="zona-mappa" hidden style="margin-top:20px"><h2>📍 Mappa della ricerca</h2><p>Posizione indicativa del comune, non dell'abitazione.</p><div id="scelta-mappa"></div><p>La mappa esterna viene caricata soltanto su richiesta.</p><iframe id="mappa-comune" title="Mappa del comune" hidden style="width:100%;height:360px;border:0;border-radius:12px" referrerpolicy="no-referrer" loading="lazy"></iframe></section>
+<p style="font-size:12px">Dati geografici: <a href="https://github.com/RP92/comuni-italiani">RP92/comuni-italiani</a>, ISTAT e Garda Informatica, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Archivio ridotto a nomi, province e coordinate.</p></main>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -57,7 +57,12 @@
     'sb_publishable_g05v_CHcx1c-ua7J36IKog_nnTxaJUB'
   );
 
-  const centri={'palosco':[45.59,9.84],'grumello del monte':[45.64,9.88],'telgate':[45.63,9.85],'chiuduno':[45.65,9.85],'palazzolo sull\'oglio':[45.60,9.89],'castelli calepio':[45.64,9.90],'capriolo':[45.64,9.93],'credaro':[45.66,9.93],'bolgare':[45.64,9.82],'calcinate':[45.62,9.80],'romano di lombardia':[45.52,9.75],'bergamo':[45.70,9.67],'treviglio':[45.52,9.59],'brescia':[45.54,10.22]};
+  const norm=s=>s.trim().toLocaleLowerCase('it-IT').replace(/’/g,"'");
+  const campo=document.getElementById('comune'), lista=document.getElementById('suggerimenti');
+  let archivio=[];
+  const caricaComuni=fetch('comuni-italiani.json').then(r=>{if(!r.ok)throw Error('Archivio');return r.json();}).then(a=>{archivio=a;return a;}).catch(()=>null);
+  campo.addEventListener('input',()=>{const q=norm(campo.value);lista.replaceChildren();if(q.length<2||q.includes(','))return;for(const [nome,prov] of archivio.filter(a=>norm(a[0]).startsWith(q)).slice(0,20)){const o=document.createElement('option');o.value=nome;o.label=prov;lista.append(o);}});
+  campo.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();document.getElementById('cerca').click();}});
   function distanza(a,b){const rad=x=>x*Math.PI/180;const h=Math.sin(rad(b[0]-a[0])/2)**2+Math.cos(rad(a[0]))*Math.cos(rad(b[0]))*Math.sin(rad(b[1]-a[1])/2)**2;return 6371*2*Math.asin(Math.sqrt(Math.min(1,h)));}
   document.getElementById('cerca').addEventListener('click', async () => {
     const comune = document.getElementById('comune').value.trim();
@@ -82,8 +87,21 @@
     if(!comuni.length||comuni.length>10||comuni.some(s=>/[%_]/.test(s))){risultati.textContent='Inserisci da 1 a 10 nomi di comuni validi.';return;}
     const raggio=Number(document.getElementById('raggio').value);
     let distanze=null, comuniRicerca=comuni;
-    if(raggio){if(comuni.length!==1||!centri[comuni[0]]){risultati.textContent='Per il raggio pilota inserisci un solo comune supportato: '+Object.keys(centri).join(', ')+'.';return;}distanze=new Map(Object.entries(centri).map(([nome,pos])=>[nome,distanza(centri[comuni[0]],pos)]).filter(([,km])=>km<=raggio));comuniRicerca=[...distanze.keys()];}
-    const risposte=await Promise.all(comuniRicerca.map(c=>inizio ? supabaseClient.rpc('cerca_custodi_disponibili',{p_comune:c,p_inizio:inizio,p_fine:fine}) : supabaseClient.from('custodi_ricerca').select('animali, servizio, descrizione, comune, id, nome').ilike('comune',c).neq('id',user.id)));
+    const archivioCaricato=await caricaComuni;
+    if(raggio){
+      if(!archivioCaricato){risultati.textContent='Archivio geografico non disponibile. Riprova o cerca senza raggio.';return;}
+      const origini=archivio.filter(a=>norm(a[0])===norm(comuni[0]));
+      if(comuni.length!==1||origini.length!==1||origini[0][2]===null||origini[0][3]===null){risultati.textContent='Scegli un solo comune con coordinate disponibili e nome univoco.';return;}
+      const origine=origini[0].slice(2);
+      distanze=new Map(archivio.filter(a=>a[2]!==null&&a[3]!==null).map(a=>[norm(a[0]),distanza(origine,a.slice(2))]).filter(([,km])=>km<=raggio));
+      comuniRicerca=[...distanze.keys()];
+    }
+    const zona=document.getElementById('zona-mappa'), scelta=document.getElementById('scelta-mappa');
+    zona.hidden=false;
+    function aggiungiMappa(nome){const b=document.createElement('button');b.type='button';b.textContent=nome;b.style.margin='4px';b.onclick=()=>{frame.src='https://maps.google.com/maps?q='+encodeURIComponent(nome+', Italia')+'&output=embed';frame.hidden=false;};scelta.appendChild(b);}
+    comuni.forEach(aggiungiMappa);
+    const risposte=[];
+    for(let i=0;i<comuniRicerca.length;i+=15){risposte.push(...await Promise.all(comuniRicerca.slice(i,i+15).map(c=>inizio ? supabaseClient.rpc('cerca_custodi_disponibili',{p_comune:c,p_inizio:inizio,p_fine:fine}) : supabaseClient.from('custodi_ricerca').select('animali, servizio, descrizione, comune, id, nome').ilike('comune',c).neq('id',user.id))));}
     const error=risposte.find(r=>r.error)?.error;
     const data=[...new Map(risposte.flatMap(r=>r.data||[]).map(c=>[c.id,c])).values()];
 
@@ -100,12 +118,7 @@
       return;
     }
 
-    const zona=document.getElementById('zona-mappa'), scelta=document.getElementById('scelta-mappa');
-    zona.hidden=false;
-    for(const nome of [...new Set(data.map(c=>c.comune).filter(Boolean))]){
-      const b=document.createElement('button');b.type='button';b.textContent=nome;b.style.margin='4px';
-      b.onclick=()=>{frame.src='https://maps.google.com/maps?q='+encodeURIComponent(nome+', Italia')+'&output=embed';frame.hidden=false;};scelta.appendChild(b);
-    }
+    for(const nome of [...new Set(data.map(c=>c.comune).filter(Boolean))])if(!comuni.includes(norm(nome)))aggiungiMappa(nome);
     const {data: valutazioni,error: erroreValutazioni}=await supabaseClient.rpc('valutazioni_custodi',{p_ids:data.map(c=>c.id)});
     if(distanze)data.sort((a,b)=>(distanze.get(a.comune.trim().toLowerCase())??Infinity)-(distanze.get(b.comune.trim().toLowerCase())??Infinity));
     data.forEach(custode => {
