@@ -8,6 +8,9 @@
     body { font-family: Arial, sans-serif; background: #f0f7f2; margin: 0; padding: 24px; }
     main { max-width: 520px; margin: 50px auto; background: white; padding: 30px; border-radius: 20px; text-align: center; }
     h1 { color: #176b52; }
+    input, select { box-sizing: border-box; width: 100%; padding: 12px; border: 1px solid #b9ccc2; border-radius: 8px; font-size: 16px; }
+    main a { display: inline-block; padding: 10px; color: #176b52; }
+    @media (max-width: 480px) { body { padding: 12px; } main { margin: 12px auto; padding: 18px; } }
     button { background: #176b52; color: white; padding: 14px 24px; border: 0; border-radius: 10px; cursor: pointer; }
   </style>
 </head>
@@ -117,6 +120,10 @@ document.getElementById('salva-profilo').addEventListener('click', async () => {
 const nome = document.getElementById('nome').value.trim();
   const comune = document.getElementById('comune').value.trim();
   const telefono = document.getElementById('telefono').value.trim();
+  if (!nome || !comune) {
+    messaggio.textContent = 'Inserisci nome e comune.';
+    return;
+  }
   if (!ruolo) {
     messaggio.textContent = 'Seleziona prima un ruolo.';
     return;
