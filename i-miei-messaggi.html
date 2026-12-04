@@ -46,7 +46,7 @@
   <div id="elenco"></div>
 </main>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="avatar.js"></script>
 <script>
   const supabaseClient = supabase.createClient(
     "https://svudedpkugiehiezfupd.supabase.co",
@@ -125,7 +125,7 @@
       descrizione.textContent = (ultimo.mittente_id===user.id?"Tu: ":"")+(ultimo.testo||"");
       const data=document.createElement("p");data.className="data";data.textContent=new Date(ultimo.created_at).toLocaleString("it-IT",{dateStyle:"short",timeStyle:"short",timeZone:"Europe/Rome"});
 
-      scheda.append(link, descrizione,data);
+      const avatar=document.createElement("span");link.prepend(avatar);mostraAvatar(supabaseClient,id,avatar);scheda.append(link, descrizione,data);
       elenco.appendChild(scheda);
     }
   }
