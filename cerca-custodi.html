@@ -152,6 +152,7 @@ prenota.style.textDecoration = 'none';
       supabaseClient.storage.from('foto-custodi').createSignedUrl(custode.id+'/profilo',600).then(({data,error})=>{if(!error&&data){foto.src=data.signedUrl;foto.hidden=false;}}).catch(()=>{foto.hidden=true;});
       const mappa=document.createElement('a');mappa.textContent='📍 Vedi il comune sulla mappa';mappa.href='https://www.openstreetmap.org/search?query='+encodeURIComponent(custode.comune+', Italia');mappa.target='_blank';mappa.rel='noopener noreferrer';mappa.style.display='block';mappa.style.marginTop='12px';
       scheda.append(titolo, reputazione, animali, servizio, descrizione, contatta, prenota,mappa);
+      const segnala=document.createElement('a');segnala.textContent='Segnala profilo';segnala.href='segnala.html?utente='+encodeURIComponent(custode.id);segnala.style.cssText='display:block;margin-top:16px;font-size:14px';scheda.appendChild(segnala);
       risultati.appendChild(scheda);
     });
   });
