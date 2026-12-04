@@ -261,7 +261,7 @@ async function aggiorna(id, nuovoStato, accetta, rifiuta) {
 
   if (error || !data || data.length !== 1) {
     messaggio.textContent = 'Impossibile aggiornare: ' +
-      (error ? error.message : 'Permesso negato o richiesta già gestita.');
+      (error?.code === '23P01' ? 'Hai già una prenotazione accettata in queste date.' : error ? error.message : 'Permesso negato o richiesta già gestita.');
     accetta.disabled = false;
     rifiuta.disabled = false;
     return;
