@@ -63,7 +63,7 @@ async function caricaNotifiche() {
 
   const { data, error } = await db
     .from('notifiche')
-    .select('id, tipo, messaggio, letta, created_at')
+    .select('id, tipo, messaggio, letta, created_at, annuncio_id')
     .eq('utente_id', user.id)
     .order('created_at', { ascending: false });
 
@@ -103,7 +103,7 @@ async function caricaNotifiche() {
     const testo = document.createElement('p');
     testo.textContent = n.messaggio || 'Nuova notifica';
     const stato=document.createElement('strong');stato.textContent=n.letta?'Già letta':'Nuova notifica';scheda.append(stato,testo);
-    if(/prenotaz/i.test((n.tipo||'')+' '+(n.messaggio||''))){const link=document.createElement('a');link.href='le-mie-prenotazioni.html';link.textContent='Vai alle prenotazioni';link.style.display='block';scheda.append(link);}
+    if((n.tipo||'').startsWith('solidale_')){const link=document.createElement('a');link.href='solidale.html?categoria=miei'+(n.annuncio_id?'#annuncio-'+encodeURIComponent(n.annuncio_id):'');link.textContent=n.annuncio_id?'Apri annuncio':'Vai ai miei annunci';link.style.display='block';scheda.append(link);}else if(/prenotaz/i.test((n.tipo||'')+' '+(n.messaggio||''))){const link=document.createElement('a');link.href='le-mie-prenotazioni.html';link.textContent='Vai alle prenotazioni';link.style.display='block';scheda.append(link);}
     else if(/messaggio/i.test(n.tipo||'')){const link=document.createElement('a');link.href='i-miei-messaggi.html';link.textContent='Vai ai messaggi';link.style.display='block';scheda.append(link);}
 
     const dataNotifica = document.createElement('small');
