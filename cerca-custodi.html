@@ -127,6 +127,8 @@ prenota.style.textDecoration = 'none';
       const reputazione=document.createElement('p');
       const v=valutazioni?.find(r=>r.custode_id===custode.id);
       reputazione.textContent=erroreValutazioni?'Valutazioni non disponibili':v?'★ '+Number(v.media).toLocaleString('it-IT')+'/5 · '+v.numero+' recensioni':'Nessuna recensione ancora';
+      const foto=document.createElement('img');foto.alt='Foto del custode';foto.hidden=true;foto.loading='lazy';foto.style.cssText='width:84px;height:84px;object-fit:cover;border-radius:50%;float:right;margin:0 0 10px 12px';foto.onerror=()=>{foto.hidden=true;};scheda.appendChild(foto);
+      supabaseClient.storage.from('foto-custodi').createSignedUrl(custode.id+'/profilo',600).then(({data,error})=>{if(!error&&data){foto.src=data.signedUrl;foto.hidden=false;}}).catch(()=>{foto.hidden=true;});
       scheda.append(titolo, reputazione, animali, servizio, descrizione, contatta, prenota);
       risultati.appendChild(scheda);
     });
