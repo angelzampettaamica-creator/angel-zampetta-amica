@@ -49,7 +49,7 @@ a { color: #187456; }
 <p>Gestisci le richieste di Angel Zampetta Amica.</p>
 <a href="area-personale.html">← Area personale</a>
 
-<label for="filtro">Visualizza prenotazioni</label><select id="filtro"><option value="attive">In corso e in attesa</option><option value="storico">Storico concluse</option><option value="archivio">Rifiutate e annullate</option><option value="tutte">Tutte</option></select><h2>📥 Richieste ricevute</h2>
+<div style="margin:18px 0"><label for="filtro">Visualizza prenotazioni</label><select id="filtro"><option value="attive">In corso e in attesa</option><option value="storico">Storico concluse</option><option value="archivio">Rifiutate e annullate</option><option value="nascoste">Nascoste (ripristinabili)</option><option value="tutte">Tutte</option></select></div><h2>📥 Richieste ricevute</h2>
 <div id="ricevute">Caricamento...</div>
 
 <h2>📤 Richieste inviate</h2>
@@ -136,7 +136,12 @@ async function caricaLista(campoId, contenitore, ricevuta) {
   const {data: recensioni,error: erroreRecensioni}=await db.from('recensioni').select('prenotazione_id,voto,commento').in('prenotazione_id',data.map(p=>p.id));
   const oggi=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Rome',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
   const filtro=document.getElementById('filtro').value;
+  const {data: nascoste,error: erroreArchivio}=await db.from("prenotazioni_nascoste").select("prenotazione_id").eq("utente_id",utenteId);
+  if(erroreArchivio){mostraErrore(contenitore,erroreArchivio);return;}
+  const idsNascoste=new Set(nascoste.map(n=>n.prenotazione_id));
   const visibili=data.filter(p=>{
+    if(idsNascoste.has(p.id))return filtro==="nascoste";
+    if(filtro==="nascoste")return false;
     const gruppo=['rifiutata','annullata'].includes(p.stato)?'archivio':p.stato==='accettata'&&p.data_fine<oggi?'storico':'attive';
     return filtro==='tutte'||filtro===gruppo;
   });
@@ -211,8 +216,8 @@ if (!ricevuta) {
   campo(scheda, 'Custode', nomeCustode);
   campo(scheda, 'Comune del custode', comuneCustode);
 }
-    campo(scheda, 'Dal', p.data_inizio);
-    campo(scheda, 'Al', p.data_fine);
+    campo(scheda, 'Dal', p.data_inizio.split('-').reverse().join('/'));
+    campo(scheda, 'Al', p.data_fine.split('-').reverse().join('/'));
     campo(scheda, 'Servizio', p.servizio);
     campo(scheda, 'Note', p.note);
 
@@ -254,14 +259,21 @@ if (!ricevuta) {
       if(recensione){campo(scheda,'Recensione','★'.repeat(recensione.voto)+' '+recensione.voto+'/5');if(recensione.commento)campo(scheda,'Commento',recensione.commento);}
       else if(!ricevuta&&!erroreRecensioni){
         const form=document.createElement('form');
-        const voto=document.createElement('select');voto.setAttribute('aria-label','Valutazione');
-        for(let i=5;i>=1;i--){const o=elemento('option',i+' / 5 stelle');o.value=i;voto.appendChild(o);}
+        const voto=document.createElement('fieldset');voto.append(elemento('legend','Valutazione'));
+        let valoreVoto=0;const stelle=[];
+        for(let i=1;i<=5;i++){const b=elemento('button','☆');b.type='button';b.setAttribute('aria-label',i+' stelle');b.setAttribute('aria-pressed','false');b.style.cssText='background:transparent;color:#a66a00;font-size:30px;padding:4px 8px;margin:0';b.onclick=()=>{valoreVoto=i;stelle.forEach((s,j)=>{s.textContent=j<i?'★':'☆';s.setAttribute('aria-pressed',String(j+1===i));});};stelle.push(b);voto.append(b);}
         const commento=document.createElement('textarea');commento.maxLength=1000;commento.placeholder='Racconta la tua esperienza (facoltativo)';commento.setAttribute('aria-label','Commento');commento.style.cssText='display:block;width:100%;box-sizing:border-box;margin:10px 0';
         const invia=elemento('button','Pubblica recensione');const esito=elemento('p','');esito.setAttribute('role','status');
         const conferma=document.createElement('input');conferma.type='checkbox';conferma.required=true;const label=document.createElement('label');label.append(conferma,document.createTextNode(' Confermo che il servizio è stato effettivamente svolto.'));form.append(elemento('h4','Lascia una recensione'),label,voto,commento,invia,esito);
-        form.onsubmit=async e=>{e.preventDefault();if(!confirm('Pubblicare la recensione? Non sarà modificabile in questa versione.'))return;invia.disabled=true;const {error}=await db.from('recensioni').insert({prenotazione_id:p.id,proprietario_id:utenteId,custode_id:p.custode_id,voto:Number(voto.value),commento:commento.value.trim()});if(error){esito.textContent='Recensione non salvata: '+error.message;invia.disabled=false;return;}await carica();};
+        form.onsubmit=async e=>{e.preventDefault();if(!valoreVoto){esito.textContent='Seleziona le stelle.';return;}if(!confirm('Pubblicare la recensione? Non sarà modificabile in questa versione.'))return;invia.disabled=true;const {error}=await db.from('recensioni').insert({prenotazione_id:p.id,proprietario_id:utenteId,custode_id:p.custode_id,voto:valoreVoto,commento:commento.value.trim()});if(error){esito.textContent='Recensione non salvata: '+error.message;invia.disabled=false;return;}await carica();};
         scheda.appendChild(form);
       }
+    }
+    if(['rifiutata','annullata'].includes(p.stato)&&p.data_fine<oggi){
+      const nascosta=idsNascoste.has(p.id);
+      const b=elemento('button',nascosta?'Ripristina nell’archivio':'Rimuovi dall’archivio');
+      b.onclick=async()=>{b.disabled=true;const q=db.from('prenotazioni_nascoste');const {error}=await(nascosta?q.delete().eq('utente_id',utenteId).eq('prenotazione_id',p.id):q.insert({utente_id:utenteId,prenotazione_id:p.id}));if(error){document.getElementById('messaggio').textContent='Operazione non riuscita.';b.disabled=false;return;}await carica();};
+      scheda.append(b);
     }
     contenitore.appendChild(scheda);
   }
