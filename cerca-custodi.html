@@ -44,7 +44,7 @@
   <p>Trova qualcuno che si prenda cura del tuo animale.</p>
 
   <input id="comune" placeholder="Es. Palosco">
-  <button id="cerca">Cerca</button>
+  <div style="margin:15px 0"><label for="inizio">Dal (facoltativo)</label><br><input type="date" id="inizio"><br><label for="fine">Al</label><br><input type="date" id="fine"></div><button id="cerca">Cerca</button>
 
   <div id="risultati"></div>
 </main>
@@ -68,10 +68,11 @@
 
     risultati.textContent = 'Ricerca in corso...';
 
-    const { data, error } = await supabaseClient
-      .from('custodi_ricerca')
-     .select('animali, servizio, descrizione, comune, id, nome')
-      .ilike('comune', comune);
+    const inizio=document.getElementById('inizio').value, fine=document.getElementById('fine').value;
+    if ((inizio || fine) && (!inizio || !fine || fine < inizio)) {risultati.textContent='Inserisci un intervallo di date valido.';return;}
+    const {data:{user}}=await supabaseClient.auth.getUser();
+    if(!user){risultati.textContent='Accedi per cercare un custode.';return;}
+    const {data,error}=await (inizio ? supabaseClient.rpc('cerca_custodi_disponibili',{p_comune:comune,p_inizio:inizio,p_fine:fine}) : supabaseClient.from('custodi_ricerca').select('animali, servizio, descrizione, comune, id, nome').ilike('comune',comune).neq('id',user.id));
 
     risultati.replaceChildren();
 
@@ -82,7 +83,7 @@
     }
 
     if (!data || data.length === 0) {
-      risultati.textContent = 'Nessun custode trovato in questo Comune.';
+      risultati.textContent = 'Nessun custode trovato per il comune e le date selezionate.';
       return;
     }
 
