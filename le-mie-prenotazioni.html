@@ -70,7 +70,8 @@ let utenteId = null;
 const etichette = {
   in_attesa: '⏳ In attesa',
   accettata: '✅ Accettata',
-  rifiutata: '❌ Rifiutata'
+  rifiutata: '❌ Rifiutata',
+  annullata: '🚫 Annullata'
 };
 
 function elemento(tag, testo) {
@@ -228,6 +229,17 @@ if (!ricevuta) {
       scheda.append(accetta, rifiuta);
     }
 
+    if (!ricevuta && p.stato === 'in_attesa') {
+      const annulla = elemento('button', 'Annulla richiesta');
+      annulla.className = 'rifiuta';
+      annulla.onclick = () => {
+        if (window.confirm('Vuoi annullare questa richiesta?')) {
+          aggiorna(p.id, 'annullata', annulla, annulla);
+        }
+      };
+      scheda.appendChild(annulla);
+    }
+
     contenitore.appendChild(scheda);
   }
 }
@@ -243,7 +255,7 @@ async function aggiorna(id, nuovoStato, accetta, rifiuta) {
     .from('prenotazioni')
     .update({stato: nuovoStato})
     .eq('id', id)
-    .eq('custode_id', utenteId)
+    .eq(nuovoStato === 'annullata' ? 'proprietario_id' : 'custode_id', utenteId)
     .eq('stato', 'in_attesa')
     .select('id');
 
