@@ -70,7 +70,7 @@
 
     const { data, error } = await supabaseClient
       .from('custodi_ricerca')
-      .select('animali, servizio, descrizione, comune, id')
+     .select('animali, servizio, descrizione, comune, id, nome')
       .ilike('comune', comune);
 
     risultati.replaceChildren();
@@ -91,8 +91,7 @@
       scheda.className = 'custode';
 
       const titolo = document.createElement('h3');
-      titolo.textContent = '🐶 Custode a ' + custode.comune;
-
+     titolo.textContent = '🐶 ' + (custode.nome || 'Custode') + ' - ' + custode.comune;
       const animali = document.createElement('p');
       animali.textContent = 'Animali: ' + (custode.animali || 'Non specificati');
 
