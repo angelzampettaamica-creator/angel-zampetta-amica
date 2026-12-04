@@ -38,7 +38,7 @@
 <main>
   <h1>🔔 Le mie notifiche</h1>
   <p><a href="area-personale.html">← Area personale</a></p>
-  <button id="leggi-tutte" hidden>Segna tutte come lette</button>
+  <p id="conteggio" aria-live="polite"></p><label for="filtro">Mostra: </label><select id="filtro"><option value="nuove">Da leggere</option><option value="tutte">Tutte</option><option value="lette">Già lette</option></select><button id="leggi-tutte" hidden>Segna tutte come lette</button>
   <div id="elenco">Caricamento notifiche...</div>
   <p id="messaggio" role="status"></p>
 </main>
@@ -86,22 +86,29 @@ async function caricaNotifiche() {
   };
   elenco.replaceChildren();
 
+  document.getElementById('conteggio').textContent=data.filter(n=>!n.letta).length+' notifiche da leggere';
   if (!data.length) {
     elenco.textContent = 'Non hai ancora notifiche.';
     return;
   }
 
-  for (const n of data) {
+  const filtro=document.getElementById('filtro').value;
+  document.getElementById('conteggio').textContent=data.filter(n=>!n.letta).length+' notifiche da leggere';
+  const visibili=data.filter(n=>filtro==='tutte'||(filtro==='lette'?n.letta:!n.letta));
+  if(!visibili.length){elenco.textContent='Nessuna notifica in questa sezione.';return;}
+  for (const n of visibili) {
     const scheda = document.createElement('div');
     scheda.className = 'notifica' + (n.letta ? ' letta' : '');
 
     const testo = document.createElement('p');
     testo.textContent = n.messaggio || 'Nuova notifica';
-    scheda.appendChild(testo);
+    const stato=document.createElement('strong');stato.textContent=n.letta?'Già letta':'Nuova notifica';scheda.append(stato,testo);
+    if(/prenotaz/i.test((n.tipo||'')+' '+(n.messaggio||''))){const link=document.createElement('a');link.href='le-mie-prenotazioni.html';link.textContent='Vai alle prenotazioni';link.style.display='block';scheda.append(link);}
+    else if(/messaggio/i.test(n.tipo||'')){const link=document.createElement('a');link.href='i-miei-messaggi.html';link.textContent='Vai ai messaggi';link.style.display='block';scheda.append(link);}
 
     const dataNotifica = document.createElement('small');
     dataNotifica.textContent =
-      new Date(n.created_at).toLocaleString('it-IT');
+      new Date(n.created_at).toLocaleString('it-IT',{timeZone:'Europe/Rome'});
     scheda.appendChild(dataNotifica);
 
     if (!n.letta) {
@@ -125,10 +132,7 @@ async function caricaNotifiche() {
           return;
         }
 
-        scheda.classList.add('letta');
-        pulsante.remove();
-        n.letta = true;
-        tutte.hidden = !data.some(item => !item.letta);
+        await caricaNotifiche();
         messaggio.textContent = 'Notifica segnata come letta.';
       };
 
@@ -139,6 +143,7 @@ async function caricaNotifiche() {
   }
 }
 
+document.getElementById("filtro").onchange=caricaNotifiche;
 caricaNotifiche();
 </script>
 </body>
