@@ -67,7 +67,7 @@
     <p>Non hai un account?
       <a href="registrazione.html">Registrati</a>
     </p>
-   a<p><a href="recupera-password.html">Hai dimenticato la pssword?</a></p>
+   <p><a href="recupera-password.html">Hai dimenticato la password?</a></p>
   </div>
 
 
@@ -92,7 +92,7 @@
       });
 
       if (error) {
-        messaggio.textContent = 'Accesso non riuscito: controlla email, password e conferma dell’account.';
+        messaggio.textContent = error.code === 'email_not_confirmed' ? 'Conferma prima il tuo indirizzo email.' : error.status === 429 ? 'Troppi tentativi. Attendi prima di riprovare.' : error.code === 'invalid_credentials' ? 'Email o password non corrette. Puoi recuperare la password dal collegamento qui sotto.' : 'Accesso non riuscito. Riprova tra poco.';
       } else {
         messaggio.textContent = 'Accesso effettuato con successo! 🐾';
         window.location.href = 'area-personale.html';
