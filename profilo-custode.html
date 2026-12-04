@@ -112,6 +112,8 @@ const animali = Array.from(
 const descrizione = document.getElementById('descrizione').value.trim();
     
 const comune = document.getElementById('comune').value.trim();
+if(!comune || !animali.length || !servizio){alert('Indica il comune, almeno un tipo di animale e il servizio.');return;}
+if(cani.checked&&!taglie.length){alert('Seleziona almeno una taglia di cane.');return;}
 
   const { error: erroreSalvataggio } = await supabaseClient
   .from('profili_custodi')
@@ -131,7 +133,7 @@ comune: comune
  });
 async function caricaProfiloCustode() {
     const { data: { user }, error } = await supabaseClient.auth.getUser();
-    if (error || !user) return;
+    if (error || !user) {window.location.replace('accesso.html');return;}
     const { data: profilo, error: erroreCaricamento } = await supabaseClient
       .from('profili_custodi')
       .select('*')
