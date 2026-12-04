@@ -41,6 +41,7 @@ button:disabled {
 .rifiuta { background: #b43c3c; }
 .stato { font-weight: bold; }
 a { color: #187456; }
+.card .avatar-utente{width:30px;height:30px;font-size:18px;margin:0}
 </style>
 <style>*,*::before,*::after{box-sizing:border-box}body{font-family:system-ui,-apple-system,Arial,sans-serif;line-height:1.55;background:#f3f8f4;color:#263b31}main{overflow-wrap:anywhere}button,input,select,textarea{font:inherit;max-width:100%}button{min-height:44px}a{color:#176b52}a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #c38b28;outline-offset:3px}img{max-width:100%}[hidden]{display:none!important}.aza-nav{display:flex;flex-wrap:wrap;gap:8px;max-width:800px;margin:0 auto 18px;padding:12px;background:white;border-radius:14px}.aza-nav a{padding:9px 12px;border-radius:8px;text-decoration:none;background:#e6f1e9;color:#176b52;font-weight:600}.aza-nav a[aria-current=page]{background:#176b52;color:white}@media(max-width:480px){body{padding:12px}main{margin:12px auto}input:not([type=checkbox]):not([type=radio]),select,textarea{width:100%}.aza-nav a{flex:1 1 40%;text-align:center}}</style></head>
 <body><nav class="aza-nav" aria-label="Navigazione principale"><a href="area-personale.html">🏠 Area personale</a><a href="cerca-custodi.html">🔍 Cerca</a><a href="le-mie-prenotazioni.html" aria-current="page">📅 Prenotazioni</a><a href="i-miei-messaggi.html">💬 Messaggi</a><a href="notifiche.html">🔔 Notifiche</a></nav>
@@ -58,7 +59,7 @@ a { color: #187456; }
 <p id="messaggio" role="status"></p>
 </main>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="avatar.js?v=6"></script>
 <script>
 const db = supabase.createClient(
   'https://svudedpkugiehiezfupd.supabase.co',
@@ -115,7 +116,7 @@ async function carica() {
 async function caricaLista(campoId, contenitore, ricevuta) {
   const {data, error} = await db
     .from('prenotazioni')
-    .select('id, proprietario_id, custode_id, animale_id, data_inizio, data_fine, servizio, note, stato')
+    .select('id, proprietario_id, custode_id, animale_id, data_inizio, data_fine, servizio, note, stato, created_at')
     .eq(campoId, utenteId)
     .order('data_inizio', {ascending: false});
 
@@ -210,12 +211,14 @@ comuneCustode = dettaglioCustode?.comune_custode || comuneCustode;
 }
 
 campo(scheda, 'Animale', nomeAnimale);
-campo(scheda, 'Proprietario', nomeProprietario);
+async function persona(ruolo,nome,id){const riga=elemento('p','');riga.style.cssText='display:flex;align-items:center;gap:6px';const avatar=document.createElement('span');riga.append(elemento('span',ruolo+':'),avatar,elemento('strong',nome));scheda.append(riga);await mostraAvatar(db,id,avatar);}
+await persona('Proprietario',nomeProprietario,p.proprietario_id);
 campo(scheda, 'Comune', comuneProprietario);
 if (!ricevuta) {
-  campo(scheda, 'Custode', nomeCustode);
+  await persona('Custode',nomeCustode,p.custode_id);
   campo(scheda, 'Comune del custode', comuneCustode);
 }
+    campo(scheda, 'Richiesta inviata il',p.created_at?new Date(p.created_at).toLocaleString('it-IT',{timeZone:'Europe/Rome'}):'Non disponibile');
     campo(scheda, 'Dal', p.data_inizio.split('-').reverse().join('/'));
     campo(scheda, 'Al', p.data_fine.split('-').reverse().join('/'));
     campo(scheda, 'Servizio', p.servizio);
