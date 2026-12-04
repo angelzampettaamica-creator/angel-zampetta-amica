@@ -54,7 +54,7 @@
 <nav class="nav-chat" aria-label="Navigazione principale"><a href="index.html">🏠 Home</a><a href="area-personale.html">Area personale</a><a href="cerca-custodi.html">Cerca</a><a href="le-mie-prenotazioni.html">Prenotazioni</a><a href="i-miei-messaggi.html" aria-current="true">Messaggi</a><a href="notifiche.html">Notifiche</a></nav>
 <a class="ritorno" href="i-miei-messaggi.html">← Torna alle conversazioni</a>
   <h1>🐾 Messaggi privati</h1>
-  <p>Comunica con proprietari e custodi.</p>
+  <p><span id="avatar-chat"></span><strong id="nome-chat"></strong></p>
 
   <div id="stato">Caricamento...</div>
   <div id="conversazione"></div>
@@ -64,7 +64,7 @@
   <button id="invia">Invia messaggio</button>
 </main>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="avatar.js"></script>
 <script>
   const supabaseClient = supabase.createClient(
     'https://svudedpkugiehiezfupd.supabase.co',
@@ -108,6 +108,7 @@ if (!erroreNome && profiloChat?.nome) {
       return;
     }
 
+    document.getElementById('nome-chat').textContent=nomeDestinatario;mostraAvatar(supabaseClient,destinatarioId,document.getElementById('avatar-chat'));
     stato.textContent = 'Conversazione privata';
     await caricaMessaggi();
   }
