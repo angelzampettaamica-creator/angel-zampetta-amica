@@ -48,6 +48,7 @@
     #stato { margin-top: 12px; }
     .nav-chat{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}.nav-chat a,.ritorno{color:#176b52;text-decoration:none;padding:9px 12px;border-radius:8px;background:#e1eee5;font-size:14px}.nav-chat a[aria-current]{background:#176b52;color:white}.ritorno{display:inline-block;margin-bottom:8px}a:focus-visible{outline:2px solid #176b52;outline-offset:3px}
   .riga-messaggio{display:flex;align-items:flex-start;gap:8px;margin:12px 0}.riga-mia{flex-direction:row-reverse}.riga-messaggio .avatar-utente{width:34px;height:34px;font-size:19px;margin:0}.riga-messaggio .messaggio{margin:0;max-width:80%;min-width:0}.messaggio strong,.messaggio small{display:block;font-size:12px}.messaggio small{margin-top:5px;color:#52675a;text-align:right}
+.mittente-chat{display:flex;align-items:center;gap:6px;margin-bottom:6px}.mittente-chat .avatar-utente{width:26px;height:26px;font-size:15px;margin:0}
 </style>
 </head>
 <body>
@@ -143,7 +144,7 @@ if (!erroreNome && profiloChat?.nome) {
       const nome=document.createElement('strong');nome.textContent=mio?'Tu':nomeDestinatario;
       const corpo=document.createElement('div');corpo.textContent=messaggio.testo;corpo.style.whiteSpace='pre-wrap';
       const ora=document.createElement('small');ora.textContent=new Date(messaggio.created_at).toLocaleString('it-IT',{timeZone:'Europe/Rome',dateStyle:'short',timeStyle:'short'});
-      elemento.append(nome,corpo,ora);if(avatar)riga.append(avatar);riga.append(elemento);conversazione.append(riga);
+      const intestazione=document.createElement('div');intestazione.className='mittente-chat';if(avatar)intestazione.append(avatar);intestazione.append(nome);elemento.append(intestazione,corpo,ora);riga.append(elemento);conversazione.append(riga);
     }
   }
 
