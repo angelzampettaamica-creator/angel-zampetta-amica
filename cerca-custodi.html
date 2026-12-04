@@ -43,7 +43,7 @@
 <h1>🐾 Cerca un custode</h1>
   <p>Trova qualcuno che si prenda cura del tuo animale.</p>
 
-  <input id="comune" placeholder="Es. Palosco">
+  <label for="comune">Comune o più comuni</label><br><input id="comune" placeholder="Es. Palosco, Grumello del Monte"><p style="font-size:14px">Puoi inserire fino a 10 comuni separati da virgole.</p>
   <div style="margin:15px 0"><label for="inizio">Dal (facoltativo)</label><br><input type="date" id="inizio"><br><label for="fine">Al</label><br><input type="date" id="fine"></div><button id="cerca">Cerca</button>
 
   <div id="risultati"></div>
@@ -72,7 +72,11 @@
     if ((inizio || fine) && (!inizio || !fine || fine < inizio)) {risultati.textContent='Inserisci un intervallo di date valido.';return;}
     const {data:{user}}=await supabaseClient.auth.getUser();
     if(!user){risultati.textContent='Accedi per cercare un custode.';return;}
-    const {data,error}=await (inizio ? supabaseClient.rpc('cerca_custodi_disponibili',{p_comune:comune,p_inizio:inizio,p_fine:fine}) : supabaseClient.from('custodi_ricerca').select('animali, servizio, descrizione, comune, id, nome').ilike('comune',comune).neq('id',user.id));
+    const comuni=[...new Set(comune.split(',').map(s=>s.trim().toLowerCase()).filter(Boolean))];
+    if(!comuni.length||comuni.length>10||comuni.some(s=>/[%_]/.test(s))){risultati.textContent='Inserisci da 1 a 10 nomi di comuni validi.';return;}
+    const risposte=await Promise.all(comuni.map(c=>inizio ? supabaseClient.rpc('cerca_custodi_disponibili',{p_comune:c,p_inizio:inizio,p_fine:fine}) : supabaseClient.from('custodi_ricerca').select('animali, servizio, descrizione, comune, id, nome').ilike('comune',c).neq('id',user.id)));
+    const error=risposte.find(r=>r.error)?.error;
+    const data=[...new Map(risposte.flatMap(r=>r.data||[]).map(c=>[c.id,c])).values()];
 
     risultati.replaceChildren();
 
@@ -129,7 +133,8 @@ prenota.style.textDecoration = 'none';
       reputazione.textContent=erroreValutazioni?'Valutazioni non disponibili':v?'★ '+Number(v.media).toLocaleString('it-IT')+'/5 · '+v.numero+' recensioni':'Nessuna recensione ancora';
       const foto=document.createElement('img');foto.alt='Foto del custode';foto.hidden=true;foto.loading='lazy';foto.style.cssText='width:84px;height:84px;object-fit:cover;border-radius:50%;float:right;margin:0 0 10px 12px';foto.onerror=()=>{foto.hidden=true;};scheda.appendChild(foto);
       supabaseClient.storage.from('foto-custodi').createSignedUrl(custode.id+'/profilo',600).then(({data,error})=>{if(!error&&data){foto.src=data.signedUrl;foto.hidden=false;}}).catch(()=>{foto.hidden=true;});
-      scheda.append(titolo, reputazione, animali, servizio, descrizione, contatta, prenota);
+      const mappa=document.createElement('a');mappa.textContent='📍 Vedi il comune sulla mappa';mappa.href='https://www.openstreetmap.org/search?query='+encodeURIComponent(custode.comune+', Italia');mappa.target='_blank';mappa.rel='noopener noreferrer';mappa.style.display='block';mappa.style.marginTop='12px';
+      scheda.append(titolo, reputazione, animali, servizio, descrizione, contatta, prenota,mappa);
       risultati.appendChild(scheda);
     });
   });
