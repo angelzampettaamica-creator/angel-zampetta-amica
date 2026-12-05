@@ -210,3 +210,11 @@ Preparato il [confronto e piano di migrazione](infrastruttura-migrazione-fase-7.
 Verificati limiti separati di hosting, Supabase e posta. Il mittente Supabase incluso è per il team. Brevo Free e Resend Free sono candidati SMTP per beta esterna, condizionati a dominio mittente idoneo e verifica di recapitabilità. Nessun dominio acquisito o configurazione cambiata. Individuate due callback Auth hardcoded verso GitHub Pages, da sostituire per ambiente nell’eventuale migrazione.
 
 Prova locale riuscita con copia statica e backend fittizio. Verificate 10 risorse, due redirect con query preservata e intestazioni privacy, URL Auth, manifest e 404. [Evidenza](https://github.com/angelzampettaamica-creator/angel-zampetta-amica/actions/runs/47566829649). Restano verifica di dominio/HTTPS effettivi, ricezione mail e flussi Auth/Storage in prova prima del rilascio. Nessun deploy, modifica al sito originale, acquisto o abbonamento. Step 7 in corso.
+
+## Step 8 — PWA e distribuzione mobile, 5 dicembre
+
+Ottimizzata la PWA sul ramo di prova. Manifest e registrazione del service worker estesi alle schermate applicative, con icone ufficiali e quattro immagini di avvio iOS in verticale. Confermati nome, origine relativa, scope e Area personale come avvio. Il nuovo service worker controlla gli aggiornamenti senza forzare la chiusura dei moduli. Offline mostra una pagina di servizio e memorizza solo il fallback e l’icona pubblica, senza dati o scritture autenticati.
+
+Collaudo isolato Chromium e WebKit superato per offline, Riprova online, attesa dell’aggiornamento, attivazione alla riapertura e isolamento cache. Verificati manifest e sette file immagine e, in Chromium, idoneità DevTools del manifest e area maskable. [Evidenza](https://github.com/angelzampettaamica-creator/angel-zampetta-amica/actions/runs/47567934685). Restano prove su Android e iPhone fisici, in HTTPS, con installazione nativa e flussi autenticati di prova.
+
+[Guida e valutazione store](pwa-installazione-e-store.md): PWA da browser come prima strada gratuita; Google Play con Trusted Web Activity valutabile in seguito; App Store subordinato a revisione Apple, requisiti di funzionalità e cancellazione account. Nessuna iscrizione, spesa o pubblicazione. Step 8 in corso per prove fisiche.
