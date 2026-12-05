@@ -1,0 +1,28 @@
+name: Collaudo PWA isolato
+on:
+  push:
+    branches: ['test/supabase-js-2.119.2']
+    paths:
+      - '*.html'
+      - 'sw.js'
+      - 'pwa.js'
+      - '*.webmanifest'
+      - 'startup-*.png'
+      - 'docs/test/pwa-browser.mjs'
+      - '.github/workflows/test-pwa.yml'
+permissions:
+  contents: read
+jobs:
+  pwa:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - name: Verifica PWA su Chromium e WebKit senza servizi esterni
+        run: |
+          set -euo pipefail
+          git clone --quiet --single-branch --branch test/supabase-js-2.119.2 https://github.com/angelzampettaamica-creator/angel-zampetta-amica.git checkout
+          cd checkout
+          git checkout --quiet "$GITHUB_SHA"
+          npm install --no-audit --no-fund --no-save playwright@1.57.0
+          ./node_modules/.bin/playwright install --with-deps chromium webkit
+          node docs/test/pwa-browser.mjs

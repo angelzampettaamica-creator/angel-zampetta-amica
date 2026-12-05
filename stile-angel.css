@@ -143,3 +143,5 @@ html.aza-theme {color-scheme:light; -webkit-text-size-adjust:100%;}
 }
 .aza-theme .aza-primary-link:hover,
 .aza-theme[data-aza-page="home"] :is(.actions,.invito) a.btn:hover {background:var(--aza-deep);}
+
+.aza-theme #aza-pwa-update {padding:10px 12px;border:1px solid var(--aza-border);border-radius:10px;background:var(--aza-pale);color:var(--aza-deep);font-size:14px;}

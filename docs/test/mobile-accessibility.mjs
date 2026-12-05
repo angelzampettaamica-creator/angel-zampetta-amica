@@ -11,11 +11,11 @@ const redirects = { 'admin-demo.html': '/index.html', 'admin.html': '/amministra
 const tracked = execFileSync('git', ['ls-files', '*.html'], { encoding: 'utf8' }).trim().split('\n').sort();
 assert.deepEqual([...files, ...Object.keys(redirects)].sort(), tracked);
 for (const file of files) {
-  const scriptTags = html => html.match(/<script\b[^>]*>[\s\S]*?<\/script>/gi) ?? [];
+  const scriptTags = html => (html.match(/<script\b[^>]*>[\s\S]*?<\/script>/gi) ?? []).filter(tag => !tag.includes('src="pwa.js?'));
   const previous = execFileSync('git', ['show', 'd01581931d96dada80d910a27b93d1b9d28734c8:' + file], { encoding: 'utf8' });
   assert.deepEqual(scriptTags(fs.readFileSync(file, 'utf8')), scriptTags(previous), file + ': script applicativi');
 }
-console.log('24/24 file HTML inventariati; script applicativi identici sulle 22 schermate');
+console.log('24/24 file HTML inventariati; script applicativi escluso il client PWA identici sulle 22 schermate');
 const server = spawn('python3', ['-m', 'http.server', '8765', '--bind', '127.0.0.1'], { stdio: 'ignore' });
 let browser;
 try {
