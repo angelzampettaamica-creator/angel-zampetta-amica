@@ -54,7 +54,7 @@ const db = supabase.createClient(
 const el=id=>document.getElementById(id);
 let pagina=0,seq=0,occupato=false;
 const LIMITE=20;
-const tipi={nuova_prenotazione:'📅 Nuova prenotazione',prenotazione_accettata:'✅ Prenotazione accettata',prenotazione_rifiutata:'Prenotazione rifiutata',prenotazione_annullata:'Prenotazione annullata',solidale_commento:'💬 Commento Solidale',solidale_approvato:'🐾 Annuncio approvato',solidale_rifiutato:'Annuncio non approvato',assistenza_nuova:'🎧 Nuova richiesta di assistenza',assistenza_risposta:'🎧 Risposta dall’assistenza',assistenza_chiusa:'Richiesta chiusa'};
+const tipi={nuova_prenotazione:'📅 Nuova prenotazione',prenotazione_accettata:'✅ Prenotazione accettata',prenotazione_rifiutata:'Prenotazione rifiutata',prenotazione_annullata:'Prenotazione annullata',prenotazione_completata:'🐾 Custodia completata',solidale_commento:'💬 Commento Solidale',solidale_approvato:'🐾 Annuncio approvato',solidale_rifiutato:'Annuncio non approvato',assistenza_nuova:'🎧 Nuova richiesta di assistenza',assistenza_risposta:'🎧 Risposta dall’assistenza',assistenza_chiusa:'Richiesta chiusa'};
 function nodo(tag,testo){const n=document.createElement(tag);n.textContent=testo;return n;}
 async function caricaNotifiche(){
  const v=++seq,elenco=el('elenco'),filtro=el('filtro').value;
@@ -89,7 +89,7 @@ async function caricaNotifiche(){
   let href='',label='';
   if(tipo.startsWith('assistenza_')){href='assistenza.html';label='Vai alle richieste di assistenza';}
   else if(tipo.startsWith('solidale_')){href='solidale.html?categoria=miei'+(n.annuncio_id?'#annuncio-'+encodeURIComponent(n.annuncio_id):'');label=n.annuncio_id?'Apri annuncio':'Vai ai miei annunci';}
-  else if(/prenotaz/i.test(tipo+' '+(n.messaggio||''))){href='le-mie-prenotazioni.html';label='Vai alle prenotazioni';}
+  else if(/prenotaz/i.test(tipo+' '+(n.messaggio||''))){href='le-mie-prenotazioni.html'+(tipo==='prenotazione_completata'?'?filtro=storico':['prenotazione_annullata','prenotazione_rifiutata'].includes(tipo)?'?filtro=archivio':'?filtro=tutte');label='Vai alle prenotazioni';}
   else if(/messaggio/i.test(tipo)){href='i-miei-messaggi.html';label='Vai ai messaggi';}
   if(href){const a=nodo('a',label);a.href=href;a.style.display='block';scheda.append(a);}
   const data=nodo('small',new Date(n.created_at).toLocaleString('it-IT',{timeZone:'Europe/Rome'})+' · '+(n.letta?'Letta':'Da leggere'));data.style.display='block';scheda.append(data);
