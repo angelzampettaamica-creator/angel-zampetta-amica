@@ -194,3 +194,11 @@ Aperti: verifica visiva e di leggibilità sui dispositivi reali, screen reader, 
 **Verifica professionale aperta.** Identità e contatti del gestore, qualificazione DSA e Codice del consumo, professionisti/privati, responsabilità e coperture, minori, foro/ADR, basi GDPR, fornitori e trasferimenti, retention e procedura diritti. Da attivare i canali fuori dall’account e collaudare cancellazione Auth/Storage, sessioni e backup, contestazioni e moderazione. I testi restano bozze e non sono approvati per il lancio.
 
 Nessuna pubblicazione sul sito, modifica al database, invio a terzi o spesa. Step 5 in corso.
+
+## Step 6 — modello economico e simulazione, 5 dicembre
+
+Preparato il [piano economico documentato](piano-economico-fase-6.md). Beta a inviti gratuita e con budget monetario incrementale €0, subordinata a hosting, mittente email e supporto compatibili e senza incremento di spesa. Solidale sempre gratuito, senza commissioni, priorità a pagamento o pubblicità nel modello base. Prima di assumere costi, copertura già disponibile e riserva proposta di tre mesi più le altre obbligazioni, senza anticipi del fondatore.
+
+Simulati 100, 500, 2.000, 10.000 e 50.000 attivi mensili. A 8 MB non in cache per attivo, 500 attivi usano circa 4 GB/mese, l’80% della quota Free non in cache. Il limite Auth del mittente predefinito è un vincolo separato. Per 55 €/mese, pareggio indicativo a 62 prenotazioni con commissione 8% e quattro custodie per custode pagato, oppure 15 abbonati facoltativi a 4,99 €/mese. La pubblicità vale zero nello scenario base; test di sensibilità e rischi dei bassi volumi nel dossier. Il pareggio è operativo e non include avvio, imposte sul reddito o compenso del fondatore.
+
+**Aperti:** misurare consumi e tassi reali, verificare mittente a costo zero, raccogliere preventivi, definire il soggetto fiscale e contrattuale, validare margini e finanziamento prima di ogni attivazione. Nessun pagamento, abbonamento o servizio a pagamento attivato. Nessuna pubblicazione sul sito.
