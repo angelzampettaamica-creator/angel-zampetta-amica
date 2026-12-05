@@ -23,3 +23,26 @@ File letti: cerca-custodi.html, richiedi-prenotazione.html, le-mie-prenotazioni.
 7. Test interfaccia mobile con due sessioni distinte.
 
 Nessun dato utente modificato o eliminato in questa fase. Nessuna modifica applicativa o schema. Esito: verifica statica parziale positiva, collaudo end-to-end non ancora eseguito. Prossimo intervento: prove isolate e definizione del flusso di conclusione; aggiornare questo registro con esiti verificabili.
+
+
+## Fase 2A — test SQL isolati (eseguiti)
+12/12 PASS. Tabelle temporanee create con LIKE INCLUDING DEFAULTS INCLUDING CONSTRAINTS INCLUDING INDEXES, trigger reale public.gestisci_stato_prenotazione, UUID sintetici e claim JWT simulati. Transazione conclusa con ROLLBACK.
+- Proprietario non può accettare: PASS
+- Proprietario annulla richiesta: PASS
+- Estraneo non cambia stato: PASS
+- Dati immutabili: PASS
+- Custode accetta: PASS
+- Blocco sovrapposizione: PASS
+- Blocco cambio dopo accettazione: PASS
+- Custode rifiuta: PASS
+- Date invertite bloccate: PASS
+- Auto-prenotazione bloccata: PASS
+- Voto fuori intervallo bloccato: PASS
+- Recensione duplicata bloccata: PASS
+
+Limiti: le tabelle temporanee non ereditano policy RLS, FK o trigger di notifiche/cronologia; non sono state simulate sessioni browser reali. I PASS verificano i vincoli copiati e la funzione di transizione, non l'intero flusso.
+
+## Fase 2B — conclusione e notifiche (da implementare)
+Verifica funzione notifica_risposta_prenotazione: genera notifiche per accettazione e rifiuto, non per annullamento della richiesta. Da aggiungere notifica al custode.
+Proposta conservativa: dopo la data di fine, il proprietario conferma il servizio effettivamente svolto tramite un'azione esplicita, registrata dal server. Conservare prenotazioni e recensioni storiche. Consentire la recensione dopo conferma; distinguere periodo terminato da custodia conclusa. Prevedere gestione del servizio non svolto e annullamento dopo accettazione con regole esplicite. Verificare tutte le dipendenze prima di cambiare schema e interfaccia.
+Nessuna modifica allo schema o al codice applicativo in questa fase.
