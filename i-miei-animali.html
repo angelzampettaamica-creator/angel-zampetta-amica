@@ -90,7 +90,7 @@
 <p id="messaggio-lista"></p>
   </main>
   
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="foto-ottimizza.js?v=1"></script>
 
 <script>
   const supabaseClient = supabase.createClient(
@@ -140,12 +140,12 @@ if (fileFoto && fileFoto.size > 5 * 1024 * 1024) {
   }
 let percorsoFoto = null;
   if (fileFoto) {
-    const estensione = fileFoto.name.split('.').pop().toLowerCase();
-    const nomeFile = `${crypto.randomUUID()}.${estensione}`;
+    let fotoOttimizzata;try{fotoOttimizzata=await preparaFotoAngel(fileFoto);}catch(e){alert(e.message);return;}
+    const nomeFile = `${crypto.randomUUID()}.jpg`;
     const percorso = `${user.id}/${nomeFile}`;
     const { error: erroreFoto } = await supabaseClient.storage
   .from('foto-animali')
-  .upload(percorso, fileFoto);
+  .upload(percorso, fotoOttimizzata,{contentType:'image/jpeg'});
     if (erroreFoto) {
       alert('Errore nel caricamento della foto: ' + erroreFoto.message);
       return;
