@@ -79,3 +79,11 @@ html.aza-theme {color-scheme:light; -webkit-text-size-adjust:100%;}
 }
 @media(max-width:360px){.aza-theme[data-aza-page="dashboard"] .welcome-copy h2{font-size:17px}.aza-theme[data-aza-page="dashboard"] .welcome-copy p{font-size:11px}.aza-theme[data-aza-page="dashboard"] .bottom-nav a{font-size:9px}.aza-theme[data-aza-page="home"] .hero h1{font-size:17px}.aza-theme[data-aza-page="home"] .hero p{font-size:11px}}
 @media(prefers-reduced-motion:reduce){.aza-theme *{scroll-behavior:auto!important;}}
+
+/* Keep the two original service identities distinct and their button text readable. */
+.aza-theme[data-aza-page="home"] .solidale h2{color:#8e353c;}
+.aza-theme[data-aza-page="dashboard"] .bottom-nav a{min-width:0;overflow-wrap:normal;line-height:1.2;}
+.aza-theme[data-aza-page="dashboard"] .bottom-nav a span{flex:none;}
+.aza-theme[data-aza-page="form"] label{font-weight:600;}
+.aza-theme[data-aza-page="document"] main nav{font-size:14px;gap:12px;}
+.aza-theme[data-aza-page="chat"] .ritorno{background:var(--aza-pale);border:1px solid var(--aza-border);border-radius:10px;}
