@@ -1,11 +1,21 @@
 import assert from 'node:assert/strict';
-import { spawn } from 'node:child_process';
-import { chromium } from 'playwright';
+import { spawn, execFileSync } from 'node:child_process';
+import fs from 'node:fs';
+import { chromium, firefox, webkit } from 'playwright';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 
 const origin = 'http://127.0.0.1:8765';
 const files = ["index.html","area-personale.html","accesso.html","registrazione.html","recupera-password.html","nuova-password.html","profilo-custode.html","i-miei-animali.html","le-mie-prenotazioni.html","i-miei-messaggi.html","messaggi.html","notifiche.html","amministrazione.html","solidale.html","assistenza.html","offline.html","cerca-custodi.html","privacy.html","condizioni.html","community.html","richiedi-prenotazione.html","segnala.html"];
+const redirects = { 'admin-demo.html': '/index.html', 'admin.html': '/amministrazione.html#segnalazioniProfili' };
+const tracked = execFileSync('git', ['ls-files', '*.html'], { encoding: 'utf8' }).trim().split('\n').sort();
+assert.deepEqual([...files, ...Object.keys(redirects)].sort(), tracked);
+for (const file of files) {
+  const scriptTags = html => html.match(/<script\b[^>]*>[\s\S]*?<\/script>/gi) ?? [];
+  const previous = execFileSync('git', ['show', 'd01581931d96dada80d910a27b93d1b9d28734c8:' + file], { encoding: 'utf8' });
+  assert.deepEqual(scriptTags(fs.readFileSync(file, 'utf8')), scriptTags(previous), file + ': script applicativi');
+}
+console.log('24/24 file HTML inventariati; script applicativi identici sulle 22 schermate');
 const server = spawn('python3', ['-m', 'http.server', '8765', '--bind', '127.0.0.1'], { stdio: 'ignore' });
 let browser;
 try {
@@ -13,7 +23,9 @@ try {
     if (await fetch(origin).then(response => response.ok).catch(() => false)) break;
     await new Promise(resolve => setTimeout(resolve, 200));
   }
-  browser = await chromium.launch();
+  const engines = [chromium, firefox, webkit];
+  for (const engine of engines) {
+  browser = await engine.launch();
   const context = await browser.newContext({ serviceWorkers: 'block' });
   await context.route('**/*', route => {
     return route.request().url().startsWith(origin + '/') ? route.continue() : route.abort();
@@ -35,6 +47,10 @@ try {
       }
     }
   }
+  for (const [file, target] of Object.entries(redirects)) {
+    await page.goto(origin + '/' + file);
+    await page.waitForURL(origin + target);
+  }
   await page.setViewportSize({ width: 390, height: 800 });
   let findings = 0;
   for (const file of files) {
@@ -46,14 +62,17 @@ try {
     findings += violations.length;
     if (violations.length) console.log(file + ' AXE ' + JSON.stringify(violations));
   }
-  console.log('AXE: ' + findings + ' segnalazioni, conteggiate per pagina e regola');
+  assert.equal(findings, 0, engine.name() + ': segnalazioni axe');
   await page.goto(origin + '/accesso.html');
   await page.getByRole('button', { name: 'Mostra password' }).click();
   assert.equal(await page.getByLabel('Password', { exact: true }).getAttribute('type'), 'text');
   await page.getByRole('button', { name: 'Nascondi password' }).click();
   assert.equal(await page.getByLabel('Password', { exact: true }).getAttribute('type'), 'password');
-  console.log('88/88 combinazioni pagina/viewport: larghezza, tastiera e navigazione verificate');
+  console.log(engine.name() + ': 88/88 combinazioni, 2/2 redirect e zero segnalazioni axe nel campione statico');
   console.log('2/2 cambi di visibilità della password');
+  await browser.close();
+  browser = undefined;
+  }
 } finally {
   await browser?.close();
   server.kill();

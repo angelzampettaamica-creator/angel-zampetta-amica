@@ -9,7 +9,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
-      - name: Controlla viewport e tastiera in Chromium
+      - name: Controlla viewport e tastiera in Chromium, Firefox e WebKit
         shell: bash
         run: |
           set -euo pipefail
@@ -17,6 +17,6 @@ jobs:
           cd checkout
           git checkout --quiet "$GITHUB_SHA"
           npm install --no-audit --no-fund --no-save playwright@1.57.0 axe-core@4.10.3
-          ./node_modules/.bin/playwright install chromium
+          ./node_modules/.bin/playwright install --with-deps chromium firefox webkit
           git ls-files '*.html'
           node docs/test/mobile-accessibility.mjs

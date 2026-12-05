@@ -134,3 +134,12 @@ html.aza-theme {color-scheme:light; -webkit-text-size-adjust:100%;}
   .aza-theme :is(a,button,input,select,textarea,summary):focus-visible {outline-color:Highlight;}
   .aza-theme :is(.aza-nav,.bottom-nav) a[aria-current="page"] {border:1px solid currentColor;}
 }
+
+.aza-theme .aza-primary-link,
+.aza-theme[data-aza-page="home"] :is(.actions,.invito) a.btn {
+  display:inline-flex;align-items:center;justify-content:center;min-height:44px;
+  padding:10px 14px;border-radius:12px;background:var(--aza-green);
+  color:#fff;font-weight:700;text-decoration:none;
+}
+.aza-theme .aza-primary-link:hover,
+.aza-theme[data-aza-page="home"] :is(.actions,.invito) a.btn:hover {background:var(--aza-deep);}
