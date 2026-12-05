@@ -1,0 +1,81 @@
+/* Angel Zampetta Amica — shared visual identity, v1.
+   Loaded after existing page styles. Page-specific behavior stays untouched. */
+:root {
+  --aza-cream:#fffdf1; --aza-green:#176b52; --aza-deep:#10563b;
+  --aza-ink:#263b31; --aza-muted:#52685b; --aza-border:#dce8df;
+  --aza-surface:#fff; --aza-pale:#f4f8e9; --aza-peach:#fff0df;
+  --aza-radius:16px; --aza-shadow:0 3px 14px #214d230c;
+}
+html.aza-theme {color-scheme:light; -webkit-text-size-adjust:100%;}
+.aza-theme *, .aza-theme *::before,.aza-theme *::after {box-sizing:border-box;}
+.aza-theme body {margin:0;background:var(--aza-cream);color:var(--aza-ink);font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:16px;line-height:1.55;}
+.aza-theme main,.aza-theme .contenitore {min-width:0;overflow-wrap:anywhere;}
+.aza-theme a {color:var(--aza-green);text-underline-offset:3px;}
+.aza-theme h1,.aza-theme h2,.aza-theme h3 {color:var(--aza-deep);line-height:1.23;}
+.aza-theme:not([data-aza-page="home"]):not([data-aza-page="dashboard"]) h1 {font-size:clamp(23px,5vw,32px);letter-spacing:-.025em;margin:16px 0 10px;}
+.aza-theme:not([data-aza-page="home"]):not([data-aza-page="dashboard"]) h2 {font-size:clamp(18px,4vw,23px);margin:24px 0 12px;}
+.aza-theme:not([data-aza-page="home"]):not([data-aza-page="dashboard"]) h3 {font-size:18px;}
+.aza-theme :is(button,input,select,textarea) {font:inherit;max-width:100%;}
+.aza-theme :is(input:not([type="checkbox"]):not([type="radio"]),select,textarea) {border:1px solid #b8cdbb;border-radius:10px;background:#fff;color:var(--aza-ink);min-height:44px;}
+.aza-theme input[type="checkbox"],.aza-theme input[type="radio"] {width:auto;accent-color:var(--aza-green);}
+.aza-theme button {border-radius:10px;cursor:pointer;min-height:44px;line-height:1.35;}
+.aza-theme button:disabled {opacity:.55;cursor:default;}
+.aza-theme button:focus-visible,.aza-theme a:focus-visible,.aza-theme input:focus-visible,.aza-theme select:focus-visible,.aza-theme textarea:focus-visible,.aza-theme summary:focus-visible {outline:3px solid #a47721;outline-offset:3px;}
+.aza-theme img {max-width:100%;}
+.aza-theme [hidden] {display:none!important;}
+.aza-brandbar {display:flex;align-items:center;gap:10px;max-width:900px;margin:0 auto 12px;padding:8px 10px 12px;border-bottom:1px solid var(--aza-border);}
+.aza-brandbar img {display:block;width:40px;height:40px;flex:none;border-radius:12px;}
+.aza-brandbar strong {display:block;font:italic bold clamp(18px,4.7vw,25px)/1.2 Georgia,serif;color:var(--aza-deep);}
+.aza-brandbar small {display:block;font-size:11px;color:var(--aza-muted);line-height:1.4;margin-top:3px;}
+.aza-brandbar a {display:flex;align-items:center;gap:10px;text-decoration:none;min-width:0;}
+.aza-theme :is(.aza-nav,.nav-chat) {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;width:100%;max-width:900px;margin:0 auto 18px;padding:6px;border:1px solid var(--aza-border);border-radius:14px;background:#fff;box-shadow:var(--aza-shadow);}
+.aza-theme :is(.aza-nav,.nav-chat) a {display:flex;flex-direction:column;justify-content:center;align-items:center;gap:3px;min-width:0;min-height:52px;padding:6px 2px;background:transparent;color:var(--aza-green);border-radius:10px;text-decoration:none;text-align:center;font-size:12px;font-weight:650;line-height:1.25;overflow-wrap:normal;}
+.aza-theme :is(.aza-nav,.nav-chat) a span {font-size:20px;line-height:1.2;}
+.aza-theme :is(.aza-nav,.nav-chat) a[aria-current="page"] {background:var(--aza-green);color:#fff;}
+.aza-theme :is(.aza-nav,.nav-chat) a:not([aria-current]):hover {background:var(--aza-pale);}
+.aza-theme[data-aza-page="form"] main,.aza-theme[data-aza-page="document"] main,.aza-theme[data-aza-page="auth"] .contenitore {background:#fff;border:1px solid var(--aza-border);border-radius:20px;box-shadow:var(--aza-shadow);}
+.aza-theme[data-aza-page="form"] main {max-width:650px;margin:16px auto;padding:24px;}
+.aza-theme[data-aza-page="document"] main {max-width:760px;margin:16px auto;padding:24px;}
+.aza-theme[data-aza-page="auth"] body {display:block;min-height:100vh;padding:20px;}
+.aza-theme[data-aza-page="auth"] .contenitore {width:100%;max-width:440px;margin:clamp(12px,6vh,60px) auto 18px;padding:28px;}
+.aza-theme[data-aza-page="auth"] .contenitore h1 {font:italic bold clamp(21px,5.5vw,29px)/1.15 Georgia,serif;text-align:center;margin:10px 0 24px;}
+.aza-theme .aza-auth-logo {display:block;width:64px;height:64px;margin:0 auto;border-radius:18px;}
+.aza-theme[data-aza-page="auth"] h2 {font-size:22px;margin-top:12px;}
+.aza-theme[data-aza-page="auth"] #mostraPassword {width:auto;display:inline-flex;align-items:center;padding:8px 12px;min-height:40px;margin-top:8px;background:var(--aza-pale);color:var(--aza-green);border:1px solid var(--aza-border);font-size:14px;}
+.aza-theme[data-aza-page="list"] :is(.custode,.scheda,.card,.notifica),.aza-theme[data-aza-page="solidale"] :is(main>header,main>section,article),.aza-theme[data-aza-page="admin"] :is(section,article) {border:1px solid var(--aza-border);border-radius:var(--aza-radius);background:#fff;box-shadow:var(--aza-shadow);}
+.aza-theme[data-aza-page="list"] .notifica {border-left:4px solid var(--aza-green);}
+.aza-theme[data-aza-page="list"] .notifica.letta {border-left-color:#aab7ad;opacity:1;background:#f5f6ef;color:#52685b;}
+.aza-theme[data-aza-page="chat"] #conversazione {border:1px solid var(--aza-border);border-radius:var(--aza-radius);background:#fff;box-shadow:var(--aza-shadow);}
+.aza-theme[data-aza-page="chat"] .messaggio {background:#f2f4eb;border-radius:14px;padding:12px;}
+.aza-theme[data-aza-page="chat"] .mio {background:#dcefe1;}
+.aza-theme[data-aza-page="solidale"] main>header {background:var(--aza-peach);border-color:#e9d8bd;}
+.aza-theme[data-aza-page="solidale"] main>header h1 {color:#853840;}
+.aza-theme[data-aza-page="solidale"] .commento-meta button,.aza-theme[data-aza-page="solidale"] .altri-commenti {min-height:32px;}
+.aza-theme[data-aza-page="dashboard"] .identita {min-width:0;}
+.aza-theme[data-aza-page="dashboard"] .pilastri :is(button,a) {min-width:0;}
+.aza-theme[data-aza-page="dashboard"] .attivita a {background:var(--aza-pale);border-color:var(--aza-border);border-radius:14px;padding:10px;line-height:1.35;}
+.aza-theme[data-aza-page="dashboard"] .bottom-nav {box-shadow:0 -3px 18px #214d2312;}
+.aza-theme[data-aza-page="admin"] .riepilogo a {background:var(--aza-pale);border-color:var(--aza-border);}
+.aza-theme[data-aza-page="admin"] .riepilogo strong {color:var(--aza-green);}
+.aza-theme :is(input[type="date"],input[type="datetime-local"]) {min-width:0;}
+.aza-theme textarea {resize:vertical;}
+@media(max-width:600px){
+  .aza-theme:not([data-aza-page="home"]):not([data-aza-page="dashboard"]) body {padding:10px;}
+  .aza-theme[data-aza-page="auth"] body {padding:12px;}
+  .aza-theme[data-aza-page="auth"] .contenitore {padding:20px;margin-top:16px;}
+  .aza-theme[data-aza-page="form"] main,.aza-theme[data-aza-page="document"] main {margin:12px auto;padding:16px;}
+  .aza-theme[data-aza-page="list"] main,.aza-theme[data-aza-page="chat"] main {margin:12px auto;}
+  .aza-brandbar {padding:6px 4px 10px;margin-bottom:10px;}
+  .aza-brandbar img {width:36px;height:36px;}
+  .aza-theme :is(.aza-nav,.nav-chat) {gap:2px;padding:5px 2px;margin-bottom:12px;}
+  .aza-theme :is(.aza-nav,.nav-chat) a {min-height:48px;font-size:clamp(9px,2.7vw,12px);padding:4px 1px;letter-spacing:-.015em;}
+  .aza-theme :is(.aza-nav,.nav-chat) a span {font-size:18px;}
+  .aza-theme:not([data-aza-page="home"]):not([data-aza-page="dashboard"]) :is(input:not([type="checkbox"]):not([type="radio"]),select,textarea) {max-width:100%;font-size:16px;}
+  .aza-theme[data-aza-page="list"] #comune {width:100%;}
+  .aza-theme[data-aza-page="list"] :is(.custode,.scheda,.card,.notifica) {padding:14px;}
+  .aza-theme[data-aza-page="list"] .custode a {margin-left:0!important;margin-right:8px;}
+  .aza-theme[data-aza-page="admin"] .riepilogo {gap:8px;}
+  .aza-theme[data-aza-page="admin"] .riepilogo a {padding:10px;font-size:13px;}
+}
+@media(max-width:360px){.aza-theme[data-aza-page="dashboard"] .welcome-copy h2{font-size:17px}.aza-theme[data-aza-page="dashboard"] .welcome-copy p{font-size:11px}.aza-theme[data-aza-page="dashboard"] .bottom-nav a{font-size:9px}.aza-theme[data-aza-page="home"] .hero h1{font-size:17px}.aza-theme[data-aza-page="home"] .hero p{font-size:11px}}
+@media(prefers-reduced-motion:reduce){.aza-theme *{scroll-behavior:auto!important;}}
