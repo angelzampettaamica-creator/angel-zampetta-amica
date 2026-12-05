@@ -1,0 +1,33 @@
+# Angel Zampetta Amica — Roadmap di lancio
+Aggiornamento: 5 dicembre 2026.
+
+Legenda: SVILUPPATO non equivale a COLLAUDATO. Un test SQL isolato non sostituisce una sessione browser con due account. Le attività già provate non vanno ripetute salvo regressioni.
+
+## Evidenze già raccolte
+- Pet sitting: ricerca geografica, profili, animali, disponibilità, prenotazioni, messaggistica, recensioni, notifiche implementati. 12 test SQL su vincoli e transizioni superati, ulteriori 7 sul completamento superati. Riferimento: collaudo-prenotazioni-2026-12-05.md.
+- Solidale: secondo il resoconto della sessione del 4 dicembre, annuncio dimostrativo gatto smarrito a Palosco, approvazione, commenti, segnalazione e archiviazione come infondata dal pannello già provati. Evidenza riportata dalla sessione precedente; non rieseguita oggi.
+- Amministrazione: funzioni di gestione collaboratori, moderazione e assistenza presenti; 13 test SQL di accesso non autorizzato superati oggi.
+- PWA, condizioni, privacy, regole community e assistenza: pagine presenti, revisione finale ancora necessaria.
+
+## Priorità prima della beta
+- [ ] Completare il flusso di annullamento dopo accettazione e servizio non svolto; prevedere assistenza e regole chiare.
+- [ ] Collaudo con due utenti: ricerca, richiesta, notifica, accettazione/rifiuto, annullamento, fine servizio, recensione, chat, avatar; accesso e recupero account.
+- [ ] Solidale: verificare rifiuto annuncio, visibilità contenuti non approvati, chiusura/risoluzione annuncio, moderazione effettiva, foto, notifiche, limiti anti-spam; evitare di ripetere i casi già provati se invariati.
+- [ ] Pannello amministrativo: verifica positiva con ruoli fondatore/amministratore/moderatore, sospensioni, assistenza, audit e recupero errori.
+- [ ] Sicurezza: verifica storage, privilegi e ruoli, protezione password, configurazione Auth, rate limits, abuso, dipendenze, backup e ripristino.
+- [ ] Revisione grafica e accessibilità mobile; uniformare navigazione, messaggi, notifiche, foto/nome custode.
+- [ ] Verificare installazione PWA Android/iOS, aggiornamento cache, comportamento senza rete.
+- [ ] Definire privacy, condizioni, responsabilità, contatti, cancellazione e gestione dati, con revisione professionale dove necessaria.
+- [ ] Verificare costi reali, limiti dei piani, dominio e sostenibilità. Nessun acquisto o abbonamento senza autorizzazione.
+- [ ] Test esterni, raccolta bug, correzioni, regressione, criteri di via libera.
+- [ ] Lancio progressivo, monitoraggio, strategia acquisizione; eventuali store come fase distinta.
+
+## Audit sicurezza — 5 dicembre
+Supabase Security Advisor: 0 errori di livello ERROR, 11 WARN, 3 INFO. Non equivale a certificazione di sicurezza.
+10 WARN: RPC SECURITY DEFINER accessibili ad authenticated; anon non dispone di EXECUTE per tutte e dieci. Esame statico: ricerca e valutazioni richiedono identità, dettagli prenotazioni filtrano per partecipante, gestione collaboratori e assistenza privacy limitate al fondatore, moderazione limitata alla tabella amministratori (da verificare granularità dei ruoli).
+1 WARN: protezione password compromesse disattivata; verificare disponibilità e costi nel piano corrente prima di eventuale modifica.
+3 INFO: limiti_attivita (private), registro_ruoli e registro_moderazione senza policy, chiusura intenzionale da confermare; accesso diretto ai due registri negato nella prova.
+Test reali SQL sotto ruolo authenticated, UUID sintetico, transazione con rollback:
+13/13 PASS: dettagli inviate/ricevute, elenco collaboratori, assegnazione ruolo, moderazione annunci/commenti, revisione segnalazione, verifica dati assistenza, lettura prenotazioni/notifiche/messaggi altrui, lettura registri ruoli/moderazione.
+Primo tentativo interrotto per permission denied sul registro ruoli; secondo test gestisce correttamente il diniego come risultato atteso. Nessuna autorizzazione concessa, nessuna modifica a dati o schema. Test di identità senza righe proprie; non dimostrano ancora permessi positivi, autenticazione reale o sicurezza globale.
+Riferimenti: https://supabase.com/docs/guides/database/database-linter?lint=0029_authenticated_security_definer_function_executable ; https://supabase.com/docs/guides/database/database-linter?lint=0008_rls_enabled_no_policy ; https://supabase.com/docs/guides/auth/password-security#password-strength-and-leaked-password-protection .
