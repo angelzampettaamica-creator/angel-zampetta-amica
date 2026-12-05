@@ -50,7 +50,7 @@ a { color: #187456; }
 <p>Gestisci le richieste di Angel Zampetta Amica.</p>
 <a href="area-personale.html">← Area personale</a>
 
-<div style="margin:18px 0"><label for="filtro">Visualizza prenotazioni</label><select id="filtro"><option value="attive">In corso e in attesa</option><option value="storico">Storico e da confermare</option><option value="archivio">Rifiutate e annullate</option><option value="nascoste">Nascoste (ripristinabili)</option><option value="tutte">Tutte</option></select></div><h2>📥 Richieste ricevute</h2>
+<div style="margin:18px 0"><label for="filtro">Visualizza prenotazioni</label><select id="filtro"><option value="attive">In corso e in attesa</option><option value="storico">Storico e da confermare</option><option value="archivio">Rifiutate, annullate e non svolte</option><option value="nascoste">Nascoste (ripristinabili)</option><option value="tutte">Tutte</option></select></div><h2>📥 Richieste ricevute</h2>
 <div id="ricevute">Caricamento...</div>
 
 <h2>📤 Richieste inviate</h2>
@@ -73,7 +73,8 @@ const etichette = {
   accettata: '✅ Accettata',
   rifiutata: '❌ Rifiutata',
   annullata: '🚫 Annullata',
-  completata: '🐾 Custodia completata'
+  completata: '🐾 Custodia completata',
+  non_svolta: 'Custodia non svolta'
 };
 
 function elemento(tag, testo) {
@@ -144,7 +145,7 @@ async function caricaLista(campoId, contenitore, ricevuta) {
   const visibili=data.filter(p=>{
     if(idsNascoste.has(p.id))return filtro==="nascoste";
     if(filtro==="nascoste")return false;
-    const gruppo=['rifiutata','annullata'].includes(p.stato)?'archivio':(p.stato==='completata'||(p.stato==='accettata'&&p.data_fine<oggi))?'storico':'attive';
+    const gruppo=['rifiutata','annullata','non_svolta'].includes(p.stato)?'archivio':(p.stato==='completata'||(p.stato==='accettata'&&p.data_fine<oggi))?'storico':'attive';
     return filtro==='tutte'||filtro===gruppo;
   });
   if(!visibili.length){contenitore.textContent='Nessuna prenotazione in questa sezione.';return;}
@@ -272,9 +273,10 @@ if (!ricevuta) {
     }
     if(p.stato==='accettata' && p.data_inizio<=oggi){
       const assistenza=elemento('a','Contatta l’assistenza per problemi con la custodia');
-      assistenza.href='assistenza.html';
+      assistenza.href='assistenza.html?prenotazione='+encodeURIComponent(p.id)+'#richiesta';
       scheda.append(elemento('p','Dal giorno previsto di inizio, non è possibile annullare direttamente. In caso di difficoltà, concorda una soluzione sicura per l’animale.'),assistenza);
     }
+    if(p.stato==='completata'||(p.stato==='accettata'&&p.data_inizio>oggi)){const a=elemento('a','Segnala un problema con questa custodia');a.href='assistenza.html?prenotazione='+encodeURIComponent(p.id)+'#richiesta';scheda.append(a);}
     if(p.stato==='completata' || (p.stato==='accettata' && p.data_fine<oggi)){
       stato.textContent=p.stato==='completata'?'🐾 Custodia completata':'Periodo previsto terminato — da confermare';
       const recensione=recensioni?.find(r=>r.prenotazione_id===p.id);
@@ -297,7 +299,7 @@ if (!ricevuta) {
         scheda.appendChild(form);
       }
     }
-    if(['rifiutata','annullata'].includes(p.stato)&&p.data_fine<oggi){
+    if(['rifiutata','annullata','non_svolta'].includes(p.stato)&&p.data_fine<oggi){
       const nascosta=idsNascoste.has(p.id);
       const b=elemento('button',nascosta?'Ripristina nell’archivio':'Rimuovi dall’archivio');
       b.onclick=async()=>{b.disabled=true;const q=db.from('prenotazioni_nascoste');const {error}=await(nascosta?q.delete().eq('utente_id',utenteId).eq('prenotazione_id',p.id):q.insert({utente_id:utenteId,prenotazione_id:p.id}));if(error){document.getElementById('messaggio').textContent='Operazione non riuscita.';b.disabled=false;return;}await carica();};
