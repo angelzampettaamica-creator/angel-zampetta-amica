@@ -112,3 +112,25 @@ html.aza-theme {color-scheme:light; -webkit-text-size-adjust:100%;}
   .aza-theme :is(.aza-nav,.nav-chat) a {grid-column:span 2;}
   .aza-theme :is(.aza-nav,.nav-chat) a:nth-last-child(-n + 2) {grid-column:span 3;}
 }
+
+/* Shared controls, section links and icon sizing. */
+.aza-theme .aza-nav-icon {display:block;width:21px;height:21px;flex:none;}
+.aza-theme .aza-field-label {display:block;margin-block:12px 4px;font-weight:650;}
+.aza-theme .aza-context-nav {display:flex;flex-wrap:wrap;gap:8px;align-items:center;}
+.aza-theme .aza-context-nav a {display:inline-flex;align-items:center;min-height:44px;padding:6px 12px;border:1px solid var(--aza-border);border-radius:10px;background:var(--aza-surface);font-weight:650;}
+.aza-theme .aza-context-nav a:hover {background:var(--aza-pale);}
+.aza-theme :is(button,input,select,textarea,a,summary):focus-visible {
+  outline:3px solid var(--aza-deep);outline-offset:3px;box-shadow:0 0 0 2px #fff;
+}
+.aza-theme input[type="file"] {width:100%;padding:6px;}
+.aza-theme input::file-selector-button {color:var(--aza-deep);background:var(--aza-pale);border:1px solid var(--aza-border);border-radius:8px;font:inherit;min-height:36px;margin-inline-end:8px;}
+.aza-theme :is(.contenitore,main) :is(input[type="email"],input[type="password"],input[type="tel"],input[type="text"],textarea,select) {min-width:0;}
+@media (max-width:600px) {
+  .aza-theme :is(form,fieldset,details,section,article,.card) {min-width:0;}
+  .aza-theme .aza-context-nav {gap:6px;}
+  .aza-theme .aza-context-nav a {padding-inline:9px;}
+}
+@media (forced-colors:active) {
+  .aza-theme :is(a,button,input,select,textarea,summary):focus-visible {outline-color:Highlight;}
+  .aza-theme :is(.aza-nav,.bottom-nav) a[aria-current="page"] {border:1px solid currentColor;}
+}
