@@ -43,7 +43,7 @@
   <a class="indietro" href="area-personale.html">← Area personale</a>
 
   <div id="stato">Caricamento messaggi...</div>
-  <div id="elenco"></div>
+  <div id="elenco"></div><div id="paginazione" hidden><button id="precedente" type="button">← Precedente</button> <span id="pagina"></span> <button id="successiva" type="button">Successiva →</button></div>
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="avatar.js"></script>
@@ -56,7 +56,11 @@
   const stato = document.getElementById("stato");
   const elenco = document.getElementById("elenco");
 
+  let pagina=0, caricamento=false;
   async function caricaConversazioni() {
+    if(caricamento)return;caricamento=true;
+    document.getElementById("precedente").disabled=document.getElementById("successiva").disabled=true;
+    try {
     const { data: { user }, error: authError } =
       await supabaseClient.auth.getUser();
 
@@ -69,45 +73,17 @@
       return;
     }
 
-    const { data, error } = await supabaseClient
-      .from("messaggi")
-      .select("mittente_id,destinatario_id,testo,created_at")
-      .or(
-        "mittente_id.eq." + user.id +
-        ",destinatario_id.eq." + user.id
-      ).order("created_at",{ascending:false});
-
-    if (error) {
-      stato.textContent = "Impossibile caricare i messaggi.";
-      stato.className = "errore";
-      console.error("Errore messaggi:", error);
-      return;
-    }
-
-    if (!data || data.length === 0) {
-      stato.textContent = "Non hai ancora messaggi.";
-      return;
-    }
-
-    const conversazioni = new Map();
-
-    for (const messaggio of data) {
-      const altroUtente =
-        messaggio.mittente_id === user.id
-          ? messaggio.destinatario_id
-          : messaggio.mittente_id;
-
-      if (!altroUtente || altroUtente === user.id) continue;
-
-      if (!conversazioni.has(altroUtente)) {
-        conversazioni.set(altroUtente, messaggio);
-      }
-    }
-
-    stato.textContent =
-      "Conversazioni trovate: " + conversazioni.size;
+    const {data,error}=await supabaseClient.rpc("elenco_conversazioni",{p_pagina:pagina});
+    if(error){stato.textContent="Impossibile caricare le conversazioni. Riprova.";return;}
+    if(!data?.length&&pagina>0){pagina--;caricamento=false;return caricaConversazioni();}
+    const righe=(data||[]).slice(0,20);
+    const conversazioni=new Map(righe.map(r=>[r.interlocutore,r]));
+    stato.textContent=righe.length?"Conversazioni in questa pagina: "+righe.length:"Non hai ancora messaggi.";
     elenco.replaceChildren();
-
+    document.getElementById("paginazione").hidden=pagina===0&&(data||[]).length<=20;
+    document.getElementById("pagina").textContent="Pagina "+(pagina+1);
+    document.getElementById("precedente").disabled=pagina===0;
+    document.getElementById("successiva").disabled=(data||[]).length<=20;
     const nomi=new Map();
     const ids=[...conversazioni.keys()];
     for(let i=0;i<ids.length;i+=100){const {data:profili}=await supabaseClient.from("nomi_chat").select("utente_id,nome").in("utente_id",ids.slice(i,i+100));for(const p of profili||[])nomi.set(p.utente_id,p.nome);}
@@ -128,8 +104,10 @@
       const avatar=document.createElement("span");link.prepend(avatar);mostraAvatar(supabaseClient,id,avatar);scheda.append(link, descrizione,data);
       elenco.appendChild(scheda);
     }
+    } finally {caricamento=false;}
   }
-
+  document.getElementById("precedente").onclick=()=>{if(!caricamento&&pagina>0){pagina--;caricaConversazioni();}};
+  document.getElementById("successiva").onclick=()=>{if(!caricamento){pagina++;caricaConversazioni();}};
   caricaConversazioni();
 </script>
 </body>
