@@ -1,6 +1,6 @@
 
 <!DOCTYPE html>
-<html lang="it">
+<html lang="it" class="aza-theme" data-aza-page="chat">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -50,10 +50,10 @@
   .riga-messaggio{display:flex;align-items:flex-start;gap:8px;margin:12px 0}.riga-mia{flex-direction:row-reverse}.riga-messaggio .avatar-utente{width:34px;height:34px;font-size:19px;margin:0}.riga-messaggio .messaggio{margin:0;max-width:80%;min-width:0}.messaggio strong,.messaggio small{display:block;font-size:12px}.messaggio small{margin-top:5px;color:#52675a;text-align:right}
 .mittente-chat{display:flex;align-items:center;gap:6px;margin-bottom:6px}.mittente-chat .avatar-utente{width:26px;height:26px;font-size:15px;margin:0}
 </style>
-</head>
-<body>
+<link rel="stylesheet" href="stile-angel.css?v=1"><meta name="theme-color" content="#176b52"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"></head>
+<body><div class="aza-brandbar"><a href="index.html"><img src="icon-192.png" width="40" height="40" alt=""><span><strong>Angel Zampetta Amica</strong><small>La community per chi ama gli animali</small></span></a></div>
 <main>
-<nav class="nav-chat" aria-label="Navigazione principale"><a href="index.html">🏠 Home</a><a href="area-personale.html">Area personale</a><a href="cerca-custodi.html">Cerca</a><a href="le-mie-prenotazioni.html">Prenotazioni</a><a href="i-miei-messaggi.html" aria-current="true">Messaggi</a><a href="notifiche.html">Notifiche</a></nav>
+<nav class="aza-nav" aria-label="Navigazione principale"><a href="area-personale.html"><span aria-hidden="true">🏠</span>Home</a><a href="cerca-custodi.html"><span aria-hidden="true">🔍</span>Cerca</a><a href="le-mie-prenotazioni.html"><span aria-hidden="true">📅</span>Prenotazioni</a><a href="i-miei-messaggi.html" aria-current="page"><span aria-hidden="true">💬</span>Messaggi</a><a href="notifiche.html"><span aria-hidden="true">🔔</span>Notifiche</a></nav>
 <a class="ritorno" href="i-miei-messaggi.html">← Torna alle conversazioni</a>
   <h1>🐾 Messaggi privati</h1>
   <p><span id="avatar-chat"></span><strong id="nome-chat"></strong></p>
