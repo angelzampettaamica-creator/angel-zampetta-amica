@@ -43,10 +43,10 @@
 <h1>🐾 Cerca un custode</h1>
   <p>Trova qualcuno che si prenda cura del tuo animale.</p>
 
-  <label for="comune">Comune o più comuni</label><br><input id="comune" placeholder="Es. Palermo, Roma, Palosco" list="suggerimenti" autocomplete="off"><datalist id="suggerimenti"></datalist><p style="font-size:14px">Puoi inserire fino a 10 comuni separati da virgole.</p>
+  <label for="comune">Comune o più comuni</label><br><input id="comune" placeholder="Es. Palosco (BG), Roma (RM)" list="suggerimenti" autocomplete="off"><datalist id="suggerimenti"></datalist><p style="font-size:14px">Puoi inserire fino a 10 comuni separati da virgole. Seleziona il nome con la provincia per evitare omonimie.</p>
   <label for="raggio">Raggio di ricerca</label><br><select id="raggio" style="padding:12px;border-radius:8px"><option value="0">Solo comuni indicati</option><option value="5">5 km</option><option value="10">10 km</option><option value="20">20 km</option><option value="50">50 km</option></select><p style="font-size:14px">Distanza indicativa in linea d’aria tra i centri dei comuni. Per il raggio scegli un solo comune.</p><div style="margin:15px 0"><label for="inizio">Dal (facoltativo)</label><br><input type="date" id="inizio"><br><label for="fine">Al</label><br><input type="date" id="fine"></div><button id="cerca">Cerca</button>
 
-  <div id="risultati"></div>
+  <div id="risultati" aria-live="polite"></div><div id="paginazione" hidden style="display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;margin:18px 0"><button id="precedente" type="button">← Precedente</button><span id="pagina"></span><button id="successiva" type="button">Successiva →</button></div>
 <section id="zona-mappa" hidden style="margin-top:20px"><h2>📍 Mappa della ricerca</h2><p>Posizione indicativa del comune, non dell'abitazione.</p><div id="scelta-mappa"></div><p>La mappa esterna viene caricata soltanto su richiesta.</p><iframe id="mappa-comune" title="Mappa del comune" hidden style="width:100%;height:360px;border:0;border-radius:12px" referrerpolicy="no-referrer" loading="lazy"></iframe></section>
 <p style="font-size:12px">Dati geografici: <a href="https://github.com/RP92/comuni-italiani">RP92/comuni-italiani</a>, ISTAT e Garda Informatica, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Archivio ridotto a nomi, province e coordinate.</p></main>
 
@@ -57,77 +57,65 @@
     'sb_publishable_g05v_CHcx1c-ua7J36IKog_nnTxaJUB'
   );
 
-  const norm=s=>s.trim().toLocaleLowerCase('it-IT').replace(/’/g,"'");
-  const campo=document.getElementById('comune'), lista=document.getElementById('suggerimenti');
-  let archivio=[];
-  const caricaComuni=fetch('comuni-italiani.json').then(r=>{if(!r.ok)throw Error('Archivio');return r.json();}).then(a=>{archivio=a;return a;}).catch(()=>null);
-  campo.addEventListener('input',()=>{const q=norm(campo.value);lista.replaceChildren();if(q.length<2||q.includes(','))return;for(const [nome,prov] of archivio.filter(a=>norm(a[0]).startsWith(q)).slice(0,20)){const o=document.createElement('option');o.value=nome;o.label=prov;lista.append(o);}});
-  campo.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();document.getElementById('cerca').click();}});
-  function distanza(a,b){const rad=x=>x*Math.PI/180;const h=Math.sin(rad(b[0]-a[0])/2)**2+Math.cos(rad(a[0]))*Math.cos(rad(b[0]))*Math.sin(rad(b[1]-a[1])/2)**2;return 6371*2*Math.asin(Math.sqrt(Math.min(1,h)));}
-  document.getElementById('cerca').addEventListener('click', async () => {
-    const comune = document.getElementById('comune').value.trim();
-    const risultati = document.getElementById('risultati');
+  const el=id=>document.getElementById(id);
+  const campo=el('comune'),lista=el('suggerimenti');
+  let suggerimentiSeq=0,timerSuggerimenti,seq=0,pagina=0,ricerca=null;
+  campo.addEventListener('input',()=>{
+    const v=++suggerimentiSeq;clearTimeout(timerSuggerimenti);lista.replaceChildren();
+    const parti=campo.value.split(','),ultimo=parti.pop().trim(),prefisso=parti.length?parti.map(x=>x.trim()).join(', ')+', ':'';
+    if(ultimo.length<2||ultimo.includes('('))return;
+    timerSuggerimenti=setTimeout(async()=>{
+      try{const {data,error}=await supabaseClient.rpc('suggerisci_comuni_italiani',{p_testo:ultimo});
+      if(v!==suggerimentiSeq||error)return;
+      for(const x of data||[]){const o=document.createElement('option');o.value=prefisso+x.nome+' ('+x.provincia+')';lista.append(o);}}catch{}
+    },250);
+  });
+  campo.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();el('cerca').click();}});
+  el('cerca').addEventListener('click',()=>{pagina=0;ricerca=null;carica(true);});
+  el('precedente').onclick=()=>{if(pagina>0&&ricerca){pagina--;carica(false);}};
+  el('successiva').onclick=()=>{if(ricerca){pagina++;carica(false);}};
+  async function carica(nuova){
+    const v=++seq,risultati=el('risultati'),frame=el('mappa-comune'),zona=el('zona-mappa'),scelta=el('scelta-mappa');
+    risultati.replaceChildren();el('paginazione').hidden=true;zona.hidden=true;frame.hidden=true;frame.removeAttribute('src');scelta.replaceChildren();
+    if(nuova){
+      const comuni=[...new Set(campo.value.split(',').map(s=>s.trim()).filter(Boolean))];
+      const raggio=Number(el('raggio').value),inizio=el('inizio').value||null,fine=el('fine').value||null;
+      if(!comuni.length||comuni.length>10||comuni.some(s=>s.length>100)){risultati.textContent='Inserisci da 1 a 10 comuni validi.';return;}
+      if(raggio&&comuni.length!==1){risultati.textContent='Per una ricerca a distanza scegli un solo comune.';return;}
+      if((inizio||fine)&&(!inizio||!fine||fine<inizio)){risultati.textContent='Inserisci un intervallo di date valido.';return;}
+      ricerca={p_comuni:comuni,p_raggio:raggio,p_inizio:inizio,p_fine:fine};
+    }
+    if(!ricerca)return;
+    risultati.textContent='Ricerca in corso…';
+    let risposta;
+    try{
+      const {data:{user}}=await supabaseClient.auth.getUser();
+      if(v!==seq)return;
+      if(!user){risultati.textContent='Accedi per cercare un custode.';return;}
+      risposta=await supabaseClient.rpc('cerca_custodi_geografici',{...ricerca,p_pagina:pagina});
+    }catch{risposta={error:true};}
+    if(v!==seq)return;
     risultati.replaceChildren();
-    document.getElementById('zona-mappa').hidden=true;
-    const frame=document.getElementById('mappa-comune');frame.hidden=true;frame.removeAttribute('src');
-    document.getElementById('scelta-mappa').replaceChildren();
-
-    if (!comune) {
-      risultati.textContent = 'Inserisci un Comune.';
-      return;
+    if(risposta.error||!risposta.data||!Array.isArray(risposta.data.custodi)){
+      risultati.textContent='Impossibile caricare i custodi. Riprova.';
+      const b=document.createElement('button');b.textContent='Riprova';b.onclick=()=>carica(false);risultati.append(b);return;
     }
-
-    risultati.textContent = 'Ricerca in corso...';
-
-    const inizio=document.getElementById('inizio').value, fine=document.getElementById('fine').value;
-    if ((inizio || fine) && (!inizio || !fine || fine < inizio)) {risultati.textContent='Inserisci un intervallo di date valido.';return;}
-    const {data:{user}}=await supabaseClient.auth.getUser();
-    if(!user){risultati.textContent='Accedi per cercare un custode.';return;}
-    const comuni=[...new Set(comune.split(',').map(s=>s.trim().toLowerCase()).filter(Boolean))];
-    if(!comuni.length||comuni.length>10||comuni.some(s=>/[%_]/.test(s))){risultati.textContent='Inserisci da 1 a 10 nomi di comuni validi.';return;}
-    const raggio=Number(document.getElementById('raggio').value);
-    let distanze=null, comuniRicerca=comuni;
-    const archivioCaricato=await caricaComuni;
-    if(raggio){
-      if(!archivioCaricato){risultati.textContent='Archivio geografico non disponibile. Riprova o cerca senza raggio.';return;}
-      const origini=archivio.filter(a=>norm(a[0])===norm(comuni[0]));
-      if(comuni.length!==1||origini.length!==1||origini[0][2]===null||origini[0][3]===null){risultati.textContent='Scegli un solo comune con coordinate disponibili e nome univoco.';return;}
-      const origine=origini[0].slice(2);
-      distanze=new Map(archivio.filter(a=>a[2]!==null&&a[3]!==null).map(a=>[norm(a[0]),distanza(origine,a.slice(2))]).filter(([,km])=>km<=raggio));
-      comuniRicerca=[...distanze.keys()];
-    }
-    const zona=document.getElementById('zona-mappa'), scelta=document.getElementById('scelta-mappa');
+    const {valido,non_riconosciuti,origini,custodi:data,altri}=risposta.data;
+    if(!valido){risultati.textContent=non_riconosciuti?.length?'Comune non riconosciuto o ambiguo: '+non_riconosciuti.join(', ')+'. Seleziona il comune con la sigla della provincia.':'Controlla i comuni, il raggio e le date selezionate.';return;}
     zona.hidden=false;
     function aggiungiMappa(nome){const b=document.createElement('button');b.type='button';b.textContent=nome;b.style.margin='4px';b.onclick=()=>{frame.src='https://maps.google.com/maps?q='+encodeURIComponent(nome+', Italia')+'&output=embed';frame.hidden=false;};scelta.appendChild(b);}
-    comuni.forEach(aggiungiMappa);
-    const risposte=[];
-    for(let i=0;i<comuniRicerca.length;i+=15){risposte.push(...await Promise.all(comuniRicerca.slice(i,i+15).map(c=>inizio ? supabaseClient.rpc('cerca_custodi_disponibili',{p_comune:c,p_inizio:inizio,p_fine:fine}) : supabaseClient.from('custodi_ricerca').select('animali, servizio, descrizione, comune, id, nome').ilike('comune',c).neq('id',user.id))));}
-    const error=risposte.find(r=>r.error)?.error;
-    const data=[...new Map(risposte.flatMap(r=>r.data||[]).map(c=>[c.id,c])).values()];
-
-    risultati.replaceChildren();
-
-    if (error) {
-      risultati.textContent = 'Impossibile caricare i custodi. Verificheremo i permessi di accesso.';
-      console.error(error);
-      return;
-    }
-
-    if (!data || data.length === 0) {
-      risultati.textContent = 'Nessun custode trovato per il comune e le date selezionate.';
-      return;
-    }
-
-    for(const nome of [...new Set(data.map(c=>c.comune).filter(Boolean))])if(!comuni.includes(norm(nome)))aggiungiMappa(nome);
-    const {data: valutazioni,error: erroreValutazioni}=await supabaseClient.rpc('valutazioni_custodi',{p_ids:data.map(c=>c.id)});
-    if(distanze)data.sort((a,b)=>(distanze.get(a.comune.trim().toLowerCase())??Infinity)-(distanze.get(b.comune.trim().toLowerCase())??Infinity));
+    for(const nome of [...new Set([...(origini||[]),...data.map(c=>c.comune_mappa).filter(Boolean)])])aggiungiMappa(nome);
+    if(!data.length){if(pagina>0){pagina--;return carica(false);}risultati.textContent='Nessun custode trovato per il comune e le date selezionate.';return;}
+    let valutazioni=null,erroreValutazioni=null;
+    try{const r=await supabaseClient.rpc('valutazioni_custodi',{p_ids:data.map(c=>c.id)});valutazioni=r.data;erroreValutazioni=r.error;}catch{erroreValutazioni=true;}
+    if(v!==seq)return;
     data.forEach(custode => {
       const scheda = document.createElement('div');
       scheda.className = 'custode';
 
       const titolo = document.createElement('h3');
      titolo.textContent = '🐶 ' + (custode.nome || 'Custode') + ' - ' + custode.comune;
-      if(distanze){const km=distanze.get(custode.comune.trim().toLowerCase());if(km!==undefined)titolo.textContent+=' · circa '+Math.round(km)+' km';}
+      if(ricerca.p_raggio&&custode.km!=null)titolo.textContent+=' · circa '+Math.round(custode.km)+' km';
       const animali = document.createElement('p');
       animali.textContent = 'Animali: ' + (custode.animali || 'Non specificati');
 
@@ -163,12 +151,14 @@ prenota.style.textDecoration = 'none';
       reputazione.textContent=erroreValutazioni?'Valutazioni non disponibili':v?'★ '+Number(v.media).toLocaleString('it-IT')+'/5 · '+v.numero+' recensioni':'Nessuna recensione ancora';
       const foto=document.createElement('img');foto.alt='Foto del custode';foto.hidden=true;foto.loading='lazy';foto.style.cssText='width:84px;height:84px;object-fit:cover;border-radius:50%;float:right;margin:0 0 10px 12px';foto.onerror=()=>{foto.hidden=true;};scheda.appendChild(foto);
       supabaseClient.storage.from('foto-custodi').createSignedUrl(custode.id+'/profilo',600).then(({data,error})=>{if(!error&&data){foto.src=data.signedUrl;foto.hidden=false;}}).catch(()=>{foto.hidden=true;});
-      const mappa=document.createElement('a');mappa.textContent='📍 Vedi il comune sulla mappa';mappa.href='https://www.openstreetmap.org/search?query='+encodeURIComponent(custode.comune+', Italia');mappa.target='_blank';mappa.rel='noopener noreferrer';mappa.style.display='block';mappa.style.marginTop='12px';
+      const mappa=document.createElement('a');mappa.textContent='📍 Vedi il comune sulla mappa';mappa.href='https://www.openstreetmap.org/search?query='+encodeURIComponent((custode.comune_mappa||custode.comune)+', Italia');mappa.target='_blank';mappa.rel='noopener noreferrer';mappa.style.display='block';mappa.style.marginTop='12px';
       scheda.append(titolo, reputazione, animali, servizio, descrizione, contatta, prenota,mappa);
       const segnala=document.createElement('a');segnala.textContent='Segnala profilo';segnala.href='segnala.html?utente='+encodeURIComponent(custode.id);segnala.style.cssText='display:block;margin-top:16px;font-size:14px';scheda.appendChild(segnala);
       const avatarPersonale=document.createElement("span");scheda.prepend(avatarPersonale);mostraAvatar(supabaseClient,custode.id,avatarPersonale);risultati.appendChild(scheda);
     });
-  });
+    el('paginazione').hidden=pagina===0&&!altri;el('pagina').textContent='Pagina '+(pagina+1);el('precedente').disabled=pagina===0;el('successiva').disabled=!altri;
+    if(!nuova)risultati.scrollIntoView({block:'start',behavior:'smooth'});
+  }
 </script>
 </body>
 </html>
