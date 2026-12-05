@@ -79,3 +79,22 @@ Prima del lancio commerciale verificare hosting conforme: GitHub Pages non è de
 Aggiunto foto-ottimizza.js e integrato nei quattro flussi i-miei-animali, profilo-custode (avatar), area-personale (avatar), Solidale. Ricodifica JPEG locale con lato massimo 1600 px / 450 KiB, avatar 640 px / 150 KiB; qualità adattiva, niente ingrandimento, sfondo bianco per trasparenze, rifiuto file non leggibile/non comprimibile. Input max 5 MiB e formati JPEG/PNG/WebP invariati. Obiettivo riduzione traffico e storage; limite applicativo, non nuovo limite server: bucket mantengono 5 MiB. Foto esistenti inalterate. Ricodifica canvas non copia metadati EXIF originali, da verificare su dispositivi effettivi. Nessun servizio esterno.
 messaggi.html: ultimi 50 messaggi (+1 per presenza precedenti), cursore ordinato per created_at e id, gestisce date nulle, caricamento incrementale dei precedenti e aggiornamento manuale; niente polling, UUID destinatario verificato prima delle query. RLS preesistente non modificata.
 Verifica sintattica JS: tutti e 6 file passano. Test logica con Image/Canvas/DOM e risposta API simulate: 7/7 foto, 3/3 chat. Non sono test con codec/browser o PostgREST reale: collaudare su Android/iOS, orientamento, qualità, file e foto reali, upload/download, paginazione con oltre 50 messaggi, errori e rete lenta. Nessun nuovo costo. Ulteriori limiti server per upload, monitoraggio e backup/ripristino rimangono aperti.
+
+
+## Roadmap finale — contatore concordato
+0/10 macrostep conclusi, 10 rimanenti (step 1 in corso). Non confondere completamento sviluppo con collaudo effettivo.
+1. Backup, ripristino, monitoraggio — IN CORSO.
+2. Controlli finali sicurezza — da fare.
+3. Revisione grafica — da fare.
+4. Collaudo funzionale completo — da fare.
+5. Privacy, regolamento, responsabilità — da fare.
+6. Sostenibilità economica e monetizzazione — da fare.
+7. Dominio e hosting — da fare.
+8. Installazione Android/iPhone — da fare.
+9. Test esterni e correzioni — da fare.
+10. Lancio e promozione — da fare.
+
+### Step 1 — 5 dicembre 2026
+Piano free: backup giornalieri automatici accessibili nei piani a pagamento; documentazione raccomanda export CLI e copia esterna per free. File Storage separati dal dump SQL. Procedura in docs/backup-ripristino.md, con frequenza, conservazione proposta, integrità, prova di recupero isolata. Nessun dato personale o segreto salvato su GitHub.
+Migrazione monitoraggio_risorse_fondatore applicata (docs/sql/monitoraggio-risorse.sql). RPC aggregata esclusiva del fondatore: database, storage (metadati), file, account, timestamp. Pannello amministrazione.html con aggiornamento manuale, soglie indicative 70/90%, link dashboard consumi effettivi. 4/4 test SQL superati sotto authenticated/claim simulati e controllo anon; verifica sintattica JS superata. Dati rilevati prima della modifica: DB 15.611.571 byte, storage 7.169.482 byte, 3 file, 4 account. Non sono quote ufficiali di fatturazione. Nessun abbonamento. Changelog non accessibile, documentazione backup verificata via connector.
+Blocco residuo: primo dump reale, copia foto e ripristino isolato non eseguiti (strumenti non offrono esportazione completa/CLI autenticata); necessari sul computer del fondatore senza condividere credenziali. Il contatore resta 10 fino alla verifica. Browser ancora da verificare.
