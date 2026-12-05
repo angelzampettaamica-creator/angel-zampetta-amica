@@ -264,6 +264,17 @@ if (!ricevuta) {
       scheda.appendChild(annulla);
     }
 
+    if(p.stato==='accettata' && p.data_inizio>oggi){
+      const annulla=elemento('button','Annulla prenotazione confermata');
+      annulla.className='rifiuta';
+      annulla.onclick=()=>{if(window.confirm('Annullare definitivamente questa prenotazione? L’altra persona riceverà una notifica.'))aggiorna(p.id,'annullata',annulla,annulla,'accettata',ricevuta?'custode_id':'proprietario_id');};
+      scheda.append(annulla,elemento('p','Puoi annullare fino al giorno precedente l’inizio della custodia.'));
+    }
+    if(p.stato==='accettata' && p.data_inizio<=oggi){
+      const assistenza=elemento('a','Contatta l’assistenza per problemi con la custodia');
+      assistenza.href='assistenza.html';
+      scheda.append(elemento('p','Dal giorno previsto di inizio, non è possibile annullare direttamente. In caso di difficoltà, concorda una soluzione sicura per l’animale.'),assistenza);
+    }
     if(p.stato==='completata' || (p.stato==='accettata' && p.data_fine<oggi)){
       stato.textContent=p.stato==='completata'?'🐾 Custodia completata':'Periodo previsto terminato — da confermare';
       const recensione=recensioni?.find(r=>r.prenotazione_id===p.id);
@@ -296,7 +307,7 @@ if (!ricevuta) {
   }
 }
 
-async function aggiorna(id, nuovoStato, accetta, rifiuta) {
+async function aggiorna(id, nuovoStato, accetta, rifiuta, statoAtteso=nuovoStato==='completata'?'accettata':'in_attesa', campoParte=['annullata','completata'].includes(nuovoStato)?'proprietario_id':'custode_id') {
   accetta.disabled = true;
   rifiuta.disabled = true;
 
@@ -307,8 +318,8 @@ async function aggiorna(id, nuovoStato, accetta, rifiuta) {
     .from('prenotazioni')
     .update({stato: nuovoStato})
     .eq('id', id)
-    .eq(['annullata','completata'].includes(nuovoStato) ? 'proprietario_id' : 'custode_id', utenteId)
-    .eq('stato', nuovoStato==='completata'?'accettata':'in_attesa')
+    .eq(campoParte, utenteId)
+    .eq('stato', statoAtteso)
     .select('id');
 
   if (error || !data || data.length !== 1) {
@@ -320,6 +331,7 @@ async function aggiorna(id, nuovoStato, accetta, rifiuta) {
   }
 
   messaggio.textContent = '✅ Prenotazione aggiornata!';
+  if(nuovoStato==='annullata')document.getElementById('filtro').value='archivio';
   await carica();
 }
 
