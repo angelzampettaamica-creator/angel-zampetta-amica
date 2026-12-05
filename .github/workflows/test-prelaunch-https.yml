@@ -1,0 +1,59 @@
+name: Pre-lancio HTTPS e posta isolati
+on:
+  push:
+    branches: ['test/supabase-js-2.119.2']
+    paths:
+      - '.github/workflows/test-prelaunch-https.yml'
+      - 'docs/test/prelaunch-https.mjs'
+permissions:
+  contents: read
+jobs:
+  services:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - name: Collauda il frontend HTTPS con Auth reale e Mailpit
+        shell: bash
+        run: |
+          set -euo pipefail
+          git clone --quiet --single-branch --branch test/supabase-js-2.119.2 https://github.com/angelzampettaamica-creator/angel-zampetta-amica.git checkout
+          cd checkout
+          git checkout --quiet "$GITHUB_SHA"
+          npm install --no-audit --no-fund --no-save supabase@3.5.0 @supabase/supabase-js@2.119.2 playwright@1.57.0
+          mkdir -p supabase/migrations
+          cat > supabase/config.toml <<'TOML'
+          project_id = "angel-beta-ci"
+          [api]
+          enabled = true
+          port = 54321
+          [db]
+          port = 54322
+          major_version = 17
+          [local_smtp]
+          enabled = true
+          port = 54324
+          [storage]
+          enabled = true
+          file_size_limit = "5MiB"
+          [auth]
+          enabled = true
+          site_url = "https://127.0.0.1:8443"
+          additional_redirect_urls = ["https://127.0.0.1:8443/accesso.html", "https://127.0.0.1:8443/nuova-password.html"]
+          [auth.email]
+          enable_signup = true
+          enable_confirmations = true
+          max_frequency = "1s"
+          TOML
+          cat > supabase/migrations/20261205000000_beta_fixture.sql <<'SQL'
+          CREATE POLICY beta_insert ON storage.objects FOR INSERT TO authenticated WITH CHECK (bucket_id = 'beta-foto' AND (storage.foldername(name))[1] = (SELECT auth.uid())::text);
+          CREATE POLICY beta_select ON storage.objects FOR SELECT TO authenticated USING (bucket_id = 'beta-foto' AND (storage.foldername(name))[1] = (SELECT auth.uid())::text);
+          CREATE POLICY beta_delete ON storage.objects FOR DELETE TO authenticated USING (bucket_id = 'beta-foto' AND (storage.foldername(name))[1] = (SELECT auth.uid())::text);
+          SQL
+          trap './node_modules/.bin/supabase stop --no-backup >/dev/null 2>&1 || true; rm -f .beta-local.json .beta-cert.pem .beta-key.pem .beta-sdk.js' EXIT
+          ./node_modules/.bin/supabase start -x studio,postgres-meta,edge-runtime,logflare,vector,supavisor,realtime,imgproxy >/tmp/angel-beta-start.log 2>&1 || { tail -n 25 /tmp/angel-beta-start.log | grep -Ei 'error|failed|unhealthy|invalid' | sed -E 's#https?://[^ ]+#(URL omesso)#g' || true; exit 1; }
+          umask 077
+          ./node_modules/.bin/supabase status -o json >.beta-local.json
+          ./node_modules/.bin/playwright install chromium
+          openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj '/CN=localhost' -addext 'subjectAltName=IP:127.0.0.1' -keyout .beta-key.pem -out .beta-cert.pem 2>/dev/null
+          curl -fsSL --max-time 30 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js' -o .beta-sdk.js
+          node docs/test/prelaunch-https.mjs
