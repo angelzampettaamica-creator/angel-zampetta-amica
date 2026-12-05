@@ -94,8 +94,9 @@ try {
     await go(page, 'le-mie-prenotazioni.html');
     await page.getByRole('button', { name: /Accetta/ }).click();
     await write(page, 'prenotazioni', 'update', 'stato', 'accettata');
+    await page.locator('#ricevute').getByText(/Accettata/).waitFor();
     await page.locator('#filtro').selectOption('storico');
-    await page.getByText('Recensione prova', { exact: true }).waitFor();
+    await page.locator('#inviate').getByText(/Recensione prova/).waitFor();
   });
   await session({}, async page => {
     await go(page, 'messaggi.html?destinatario=' + other);
