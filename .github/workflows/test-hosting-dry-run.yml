@@ -1,0 +1,22 @@
+name: Prova migrazione hosting locale
+on:
+  push:
+    branches: ['test/supabase-js-2.119.2']
+    paths:
+      - 'docs/test/hosting-dry-run.mjs'
+      - '.github/workflows/test-hosting-dry-run.yml'
+permissions:
+  contents: read
+jobs:
+  dry-run:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - name: Verifica il frontend statico su loopback, senza deploy
+        run: |
+          set -euo pipefail
+          git clone --quiet --single-branch --branch test/supabase-js-2.119.2 https://github.com/angelzampettaamica-creator/angel-zampetta-amica.git checkout
+          cd checkout
+          git checkout --quiet "$GITHUB_SHA"
+          npm install --no-audit --no-fund --no-save wrangler@4.165.0
+          node docs/test/hosting-dry-run.mjs
