@@ -76,7 +76,7 @@
     </select>
 
 <label for="comune">Comune in cui offri il servizio</label>
-<input type="text" id="comune" placeholder="Es. Grumello del Monte">
+<input type="text" id="comune" placeholder="Es. Grumello del Monte (BG)"><small id="comuneInfo">Scegli il comune con la sigla della provincia.</small>
 
     <label for="descrizione">Presentati ai proprietari</label>
     <textarea id="descrizione" rows="5"
@@ -84,7 +84,7 @@
 
   <button id="salva-profilo" type="button">💚 Salva il mio profilo custode</button>
   <hr><h2>📅 Le mie disponibilità</h2><p>Salva prima il profilo custode. Indica i giorni in cui non sei disponibile.</p><form id="periodo"><label for="dal">Dal</label><input id="dal" type="date" required><label for="al">Al</label><input id="al" type="date" required><button id="aggiungi" disabled>Aggiungi indisponibilità</button></form><p id="esito-periodo" role="status"></p><div id="periodi"></div></main>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="avatar.js?v=6"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="avatar.js?v=6"></script><script src="comuni.js?v=1"></script>
 
 <script>
   const cani = document.getElementById('cani');
@@ -93,6 +93,7 @@ const supabaseClient = supabase.createClient(
   'https://svudedpkugiehiezfupd.supabase.co',
   'sb_publishable_g05v_CHcx1c-ua7J36IKog_nnTxaJUB'
 );
+  const selezioneComune=comuneItaliano.collega(supabaseClient,document.getElementById('comune'),document.getElementById('comuneInfo'));
   cani.addEventListener('change', function() {
     taglieCani.style.display = cani.checked ? 'block' : 'none';
   });
@@ -111,10 +112,11 @@ const animali = Array.from(
     const servizio = document.getElementById('servizio').value;
 const descrizione = document.getElementById('descrizione').value.trim();
     
-const comune = document.getElementById('comune').value.trim();
-if(!comune || !animali.length || !servizio){alert('Indica il comune, almeno un tipo di animale e il servizio.');return;}
+const comuneInserito = document.getElementById('comune').value.trim();
+if(!comuneInserito || !animali.length || !servizio){alert('Indica il comune, almeno un tipo di animale e il servizio.');return;}
 if(cani.checked&&!taglie.length){alert('Seleziona almeno una taglia di cane.');return;}
 
+  const comune=await selezioneComune.verifica();if(!comune)return;
   const { error: erroreSalvataggio } = await supabaseClient
   .from('profili_custodi')
   .upsert({
