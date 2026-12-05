@@ -81,18 +81,20 @@ messaggi.html: ultimi 50 messaggi (+1 per presenza precedenti), cursore ordinato
 Verifica sintattica JS: tutti e 6 file passano. Test logica con Image/Canvas/DOM e risposta API simulate: 7/7 foto, 3/3 chat. Non sono test con codec/browser o PostgREST reale: collaudare su Android/iOS, orientamento, qualità, file e foto reali, upload/download, paginazione con oltre 50 messaggi, errori e rete lenta. Nessun nuovo costo. Ulteriori limiti server per upload, monitoraggio e backup/ripristino rimangono aperti.
 
 
-## Roadmap finale — contatore concordato
-0/10 macrostep conclusi, 10 rimanenti (step 1 in corso). Non confondere completamento sviluppo con collaudo effettivo.
-1. Backup, ripristino, monitoraggio — IN CORSO.
-2. Controlli finali sicurezza — da fare.
-3. Revisione grafica — da fare.
-4. Collaudo funzionale completo — da fare.
-5. Privacy, regolamento, responsabilità — da fare.
-6. Sostenibilità economica e monetizzazione — da fare.
-7. Dominio e hosting — da fare.
-8. Installazione Android/iPhone — da fare.
-9. Test esterni e correzioni — da fare.
-10. Lancio e promozione — da fare.
+## Roadmap generale — stato al 5 dicembre
+
+Dieci fasi documentate. La preparazione è avanzata, ma il via libera al lancio resta aperto. Il [riepilogo delle fasi e piano pre-lancio](piano-operativo-pre-lancio.md) è l’elenco aggiornato dei blocchi, con l’ordine di lavoro e la responsabilità per ogni passo.
+
+1. Backup, ripristino, monitoraggio — ripristino PostgreSQL locale verificato; prova completa su staging aperta.
+2. Sicurezza — collaudi e correzioni in prova; verifica di rilascio ancora aperta.
+3. Revisione grafica — automatizzata e completata sul ramo di prova; accessibilità manuale aperta.
+4. Collaudo funzionale — SQL e browser isolato superati; UI–API–DB su staging aperto.
+5. Privacy e responsabilità — bozze preparate; approvazione e processi operativi aperti.
+6. Sostenibilità — modello e simulazioni pronti; costi effettivi e capacità da confermare.
+7. Dominio, hosting e posta — piano e prova locale pronti; staging HTTPS e consegna email aperti.
+8. PWA Android/iPhone — automazione superata; prova su telefoni fisici aperta.
+9. Beta — programma pronto; nessun partecipante invitato.
+10. Lancio locale — piano e bozze pronti; neppure la promozione è avviata.
 
 ### Step 1 — 5 dicembre 2026
 Piano free: backup giornalieri automatici accessibili nei piani a pagamento; documentazione raccomanda export CLI e copia esterna per free. File Storage separati dal dump SQL. Procedura in docs/backup-ripristino.md, con frequenza, conservazione proposta, integrità, prova di recupero isolata. Nessun dato personale o segreto salvato su GitHub.
@@ -226,3 +228,9 @@ Preparati [programma beta](beta-testing-fase-9.md) e [scheda di segnalazione](be
 Nuove verifiche di servizi reali in Supabase locale effimero: due conferme Mailpit, login, recupero e nuova password, upload/download/URL firmato, isolamento e rimozione via Storage API con policy fittizie limitate al proprietario. [Workflow](https://github.com/angelzampettaamica-creator/angel-zampetta-amica/actions/runs/47568389227). Nessuna consegna email esterna, nessun accesso al backend originale. Sul progetto Angel Test Ripristino osservati zero account, file, prenotazioni e amministratori, quattro bucket privati. Confermate le suite browser isolate e l’evidenza PWA delle fasi precedenti.
 
 **Aperti prima degli inviti:** host HTTPS di prova, SMTP e flussi reali sullo staging, canale privato e procedure privacy, cancellazione effettiva, ruoli e dispositivi fisici. Step 9 preparato; beta con partecipanti non ancora avviata. Nessuna pubblicazione sul sito o spesa.
+
+## Step 10 — lancio progressivo e quadro pre-lancio, 5 dicembre
+
+Preparati [strategia di lancio locale](lancio-locale-fase-10.md) e [riepilogo delle dieci fasi e piano operativo](piano-operativo-pre-lancio.md). Partenza proposta in Grumello del Monte, Telgate, Chiuduno e Castelli Calepio (Tagliuno). Sequenza: preparazione e beta, costruzione di offerta qualificata per disponibilità e zona, primi proprietari, promozione organica e ampliamento uno alla volta. Obiettivi di prova da approvare: 10 custodi, copertura minima per comune e fino a 20 proprietari iniziali. Contenuti brevi e bozze social pronti per futura approvazione; Solidale gratuito e moderato, senza raccolte o promesse non verificate.
+
+Riepilogati blocchi, ordine di risoluzione e decisioni del fondatore. Nessun via libera anticipato. Sul ramo precedente confermate tre suite isolate riuscite. Nessun invito, contatto, post, deploy, modifica al database originale o acquisto.
