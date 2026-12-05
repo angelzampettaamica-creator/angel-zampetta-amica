@@ -30,7 +30,7 @@ try {
   await fs.writeFile(path.join(assets, '_headers'), '/*\n  Referrer-Policy: no-referrer\n  X-Content-Type-Options: nosniff\n/accesso\n  Cache-Control: no-store\n/nuova-password\n  Cache-Control: no-store\n');
   await fs.writeFile(path.join(temp, 'wrangler.json'), JSON.stringify({
     name: 'angel-local-dry-run',
-    compatibility_date: '2026-12-05',
+    compatibility_date: '2026-11-25',
     assets: { directory: './dist', html_handling: 'auto-trailing-slash', not_found_handling: '404-page' }
   }));
   child = spawn(path.resolve('node_modules/.bin/wrangler'), ['dev','--local','--ip','127.0.0.1','--port','8787','--config',path.join(temp,'wrangler.json')], {
