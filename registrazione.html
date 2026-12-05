@@ -88,7 +88,8 @@
 
     messaggio.textContent = 'Registrazione in corso...';
 
-    const pulsante = evento.currentTarget.querySelector('button');
+    const pulsante = evento.currentTarget.querySelector('button[type="submit"]');
+      if (pulsante.disabled) return;
     pulsante.disabled = true;
     try {
     const { error } = await supabaseClient.auth.signUp({
