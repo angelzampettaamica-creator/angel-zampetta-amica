@@ -38,8 +38,8 @@
 <main>
   <h1>🔔 Le mie notifiche</h1>
   <p><a href="area-personale.html">← Area personale</a></p>
-  <p id="conteggio" aria-live="polite"></p><label for="filtro">Mostra: </label><select id="filtro"><option value="nuove">Da leggere</option><option value="tutte">Tutte</option><option value="lette">Già lette</option></select><button id="leggi-tutte" hidden>Segna tutte come lette</button>
-  <div id="elenco">Caricamento notifiche...</div>
+  <p id="conteggio" aria-live="polite"></p><label for="filtro">Mostra: </label><select id="filtro"><option value="nuove">Da leggere</option><option value="tutte">Tutte</option><option value="lette">Già lette</option></select><button id="leggi-tutte" hidden>Segna tutte come lette</button> <button id="elimina-lette" type="button" hidden>Elimina le già lette</button>
+  <div id="elenco">Caricamento notifiche...</div><div id="paginazione-notifiche" hidden style="display:flex;align-items:center;gap:12px;justify-content:center;flex-wrap:wrap;margin:16px 0"><button id="notifiche-precedente" type="button">← Precedente</button><span id="pagina-notifiche"></span><button id="notifiche-successiva" type="button">Successiva →</button></div>
   <p id="messaggio" role="status"></p>
 </main>
 
@@ -50,100 +50,61 @@ const db = supabase.createClient(
   'sb_publishable_g05v_CHcx1c-ua7J36IKog_nnTxaJUB'
 );
 
-async function caricaNotifiche() {
-  const elenco = document.getElementById('elenco');
-  const messaggio = document.getElementById('messaggio');
 
-  const { data: { user }, error: authError } = await db.auth.getUser();
-
-  if (authError || !user) {
-    elenco.textContent = 'Accedi per vedere le tue notifiche.';
-    return;
-  }
-
-  const { data, error } = await db
-    .from('notifiche')
-    .select('id, tipo, messaggio, letta, created_at, annuncio_id')
-    .eq('utente_id', user.id)
-    .order('created_at', { ascending: false });
-
-  if (error) {
-    elenco.textContent = 'Errore nel caricamento delle notifiche.';
-    console.error(error);
-    return;
-  }
-
-  const tutte = document.getElementById('leggi-tutte');
-  tutte.hidden = !data.some(n => !n.letta);
-  tutte.onclick = async () => {
-    tutte.disabled = true;
-    try {
-      const {error} = await db.from('notifiche').update({letta:true}).eq('utente_id',user.id).eq('letta',false);
-      if(error) { messaggio.textContent = 'Impossibile aggiornare le notifiche.'; return; }
-      await caricaNotifiche();
-      messaggio.textContent = 'Tutte le notifiche sono state segnate come lette.';
-    } finally { tutte.disabled = false; }
-  };
-  elenco.replaceChildren();
-
-  document.getElementById('conteggio').textContent=data.filter(n=>!n.letta).length+' notifiche da leggere';
-  if (!data.length) {
-    elenco.textContent = 'Non hai ancora notifiche.';
-    return;
-  }
-
-  const filtro=document.getElementById('filtro').value;
-  document.getElementById('conteggio').textContent=data.filter(n=>!n.letta).length+' notifiche da leggere';
-  const visibili=data.filter(n=>filtro==='tutte'||(filtro==='lette'?n.letta:!n.letta));
-  if(!visibili.length){elenco.textContent='Nessuna notifica in questa sezione.';return;}
-  for (const n of visibili) {
-    const scheda = document.createElement('div');
-    scheda.className = 'notifica' + (n.letta ? ' letta' : '');
-
-    const testo = document.createElement('p');
-    testo.textContent = n.messaggio || 'Nuova notifica';
-    const stato=document.createElement('strong');stato.textContent=n.letta?'Già letta':'Nuova notifica';scheda.append(stato,testo);
-    if((n.tipo||'').startsWith('assistenza_')){const link=document.createElement('a');link.href='assistenza.html';link.textContent='Vai alle richieste di assistenza';link.style.display='block';scheda.append(link);}else if((n.tipo||'').startsWith('solidale_')){const link=document.createElement('a');link.href='solidale.html?categoria=miei'+(n.annuncio_id?'#annuncio-'+encodeURIComponent(n.annuncio_id):'');link.textContent=n.annuncio_id?'Apri annuncio':'Vai ai miei annunci';link.style.display='block';scheda.append(link);}else if(/prenotaz/i.test((n.tipo||'')+' '+(n.messaggio||''))){const link=document.createElement('a');link.href='le-mie-prenotazioni.html';link.textContent='Vai alle prenotazioni';link.style.display='block';scheda.append(link);}
-    else if(/messaggio/i.test(n.tipo||'')){const link=document.createElement('a');link.href='i-miei-messaggi.html';link.textContent='Vai ai messaggi';link.style.display='block';scheda.append(link);}
-
-    const dataNotifica = document.createElement('small');
-    dataNotifica.textContent =
-      new Date(n.created_at).toLocaleString('it-IT',{timeZone:'Europe/Rome'});
-    scheda.appendChild(dataNotifica);
-
-    if (!n.letta) {
-      const pulsante = document.createElement('button');
-      pulsante.textContent = 'Segna come letta';
-      pulsante.style.display = 'block';
-      pulsante.style.marginTop = '12px';
-
-      pulsante.onclick = async () => {
-        pulsante.disabled = true;
-
-        const { error: errore } = await db
-          .from('notifiche')
-          .update({ letta: true })
-          .eq('id', n.id)
-          .eq('utente_id', user.id);
-
-        if (errore) {
-          messaggio.textContent = 'Impossibile aggiornare la notifica.';
-          pulsante.disabled = false;
-          return;
-        }
-
-        await caricaNotifiche();
-        messaggio.textContent = 'Notifica segnata come letta.';
-      };
-
-      scheda.appendChild(pulsante);
-    }
-
-    elenco.appendChild(scheda);
-  }
+const el=id=>document.getElementById(id);
+let pagina=0,seq=0,occupato=false;
+const LIMITE=20;
+const tipi={nuova_prenotazione:'📅 Nuova prenotazione',prenotazione_accettata:'✅ Prenotazione accettata',prenotazione_rifiutata:'Prenotazione rifiutata',prenotazione_annullata:'Prenotazione annullata',solidale_commento:'💬 Commento Solidale',solidale_approvato:'🐾 Annuncio approvato',solidale_rifiutato:'Annuncio non approvato',assistenza_nuova:'🎧 Nuova richiesta di assistenza',assistenza_risposta:'🎧 Risposta dall’assistenza',assistenza_chiusa:'Richiesta chiusa'};
+function nodo(tag,testo){const n=document.createElement(tag);n.textContent=testo;return n;}
+async function caricaNotifiche(){
+ const v=++seq,elenco=el('elenco'),filtro=el('filtro').value;
+ elenco.textContent='Caricamento…';el('paginazione-notifiche').hidden=true;el('leggi-tutte').hidden=true;el('elimina-lette').hidden=true;el('conteggio').textContent='';
+ try{
+ const {data:{user},error:authError}=await db.auth.getUser();
+ if(v!==seq)return;
+ if(authError||!user){elenco.textContent='Accedi per vedere le tue notifiche.';return;}
+ let q=db.from('notifiche').select('id,tipo,messaggio,letta,created_at,annuncio_id',{count:'exact'}).eq('utente_id',user.id).order('created_at',{ascending:false}).order('id',{ascending:false}).range(pagina*LIMITE,(pagina+1)*LIMITE-1);
+ if(filtro!=='tutte')q=q.eq('letta',filtro==='lette');
+ const [r,nuove,lette]=await Promise.all([q,db.from('notifiche').select('id',{count:'exact',head:true}).eq('utente_id',user.id).eq('letta',false),db.from('notifiche').select('id',{count:'exact',head:true}).eq('utente_id',user.id).eq('letta',true)]);
+ if(v!==seq)return;
+ if(r.error||nuove.error||lette.error)throw Error('Caricamento');
+ if(!r.data.length&&pagina>0){pagina--;return caricaNotifiche();}
+ el('conteggio').textContent=nuove.count+' notifiche da leggere';
+ el('leggi-tutte').hidden=!nuove.count;el('elimina-lette').hidden=!lette.count;
+ async function azione(f,testo){
+  if(occupato)return;occupato=true;
+  const pulsanti=[...document.querySelectorAll('#elenco button,#leggi-tutte,#elimina-lette,#notifiche-precedente,#notifiche-successiva')];pulsanti.forEach(b=>b.disabled=true);
+  try{const {error}=await f();if(error)throw error;el('messaggio').textContent=testo;await caricaNotifiche();}
+  catch{el('messaggio').textContent='Operazione non riuscita. Riprova.';pulsanti.forEach(b=>b.disabled=false);}
+  finally{occupato=false;}
+ }
+ el('leggi-tutte').onclick=()=>azione(()=>db.from('notifiche').update({letta:true}).eq('utente_id',user.id).eq('letta',false),'Tutte le notifiche sono state segnate come lette.');
+ el('elimina-lette').onclick=()=>{if(confirm('Eliminare definitivamente tutte le notifiche già lette?'))azione(()=>db.from('notifiche').delete().eq('utente_id',user.id).eq('letta',true),'Notifiche già lette eliminate.');};
+ elenco.replaceChildren();
+ if(!r.data.length){elenco.textContent='Nessuna notifica in questa sezione.';return;}
+ for(const n of r.data){
+  const scheda=nodo('article','');scheda.className='notifica'+(n.letta?' letta':'');
+  const tipo=n.tipo||'';
+  scheda.append(nodo('strong',tipi[tipo]||(/messaggio/i.test(tipo)?'💬 Nuovo messaggio':'🔔 Notifica')),nodo('p',n.messaggio||'Nuova notifica'));
+  let href='',label='';
+  if(tipo.startsWith('assistenza_')){href='assistenza.html';label='Vai alle richieste di assistenza';}
+  else if(tipo.startsWith('solidale_')){href='solidale.html?categoria=miei'+(n.annuncio_id?'#annuncio-'+encodeURIComponent(n.annuncio_id):'');label=n.annuncio_id?'Apri annuncio':'Vai ai miei annunci';}
+  else if(/prenotaz/i.test(tipo+' '+(n.messaggio||''))){href='le-mie-prenotazioni.html';label='Vai alle prenotazioni';}
+  else if(/messaggio/i.test(tipo)){href='i-miei-messaggi.html';label='Vai ai messaggi';}
+  if(href){const a=nodo('a',label);a.href=href;a.style.display='block';scheda.append(a);}
+  const data=nodo('small',new Date(n.created_at).toLocaleString('it-IT',{timeZone:'Europe/Rome'})+' · '+(n.letta?'Letta':'Da leggere'));data.style.display='block';scheda.append(data);
+  const b=nodo('button',n.letta?'Elimina':'Segna come letta');b.style.marginTop='12px';
+  b.onclick=()=>{if(n.letta){if(confirm('Eliminare questa notifica?'))azione(()=>db.from('notifiche').delete().eq('id',n.id).eq('utente_id',user.id).eq('letta',true),'Notifica eliminata.');}else azione(()=>db.from('notifiche').update({letta:true}).eq('id',n.id).eq('utente_id',user.id),'Notifica segnata come letta.');};
+  scheda.append(b);elenco.append(scheda);
+ }
+ const altre=(pagina+1)*LIMITE<r.count;
+ el('paginazione-notifiche').hidden=pagina===0&&!altre;el('pagina-notifiche').textContent='Pagina '+(pagina+1);
+ el('notifiche-precedente').disabled=pagina===0;el('notifiche-successiva').disabled=!altre;
+ }catch{if(v===seq)elenco.textContent='Impossibile caricare le notifiche. Riprova aggiornando la pagina.';}
 }
-
-document.getElementById("filtro").onchange=caricaNotifiche;
+el('filtro').onchange=()=>{pagina=0;caricaNotifiche();};
+el('notifiche-precedente').onclick=()=>{if(pagina>0){pagina--;caricaNotifiche();}};
+el('notifiche-successiva').onclick=()=>{pagina++;caricaNotifiche();};
 caricaNotifiche();
 </script>
 </body>
