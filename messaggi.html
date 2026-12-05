@@ -59,7 +59,7 @@
   <p><span id="avatar-chat"></span><strong id="nome-chat"></strong></p>
 
   <div id="stato">Caricamento...</div>
-  <div id="conversazione"></div>
+  <div><button id="aggiornaChat" type="button" disabled>Aggiorna conversazione</button> <button id="precedentiChat" type="button" hidden>Carica messaggi precedenti</button></div><div id="conversazione"></div>
 
   <textarea id="testo" rows="3"
     placeholder="Scrivi un messaggio..."></textarea>
@@ -81,7 +81,8 @@
   const destinatarioId =
     new URLSearchParams(location.search).get('destinatario');
 
-  let utenteId = null;
+  let utenteId = null, cursoreChat=null, caricamentoChat=false;
+  const precedentiChat=document.getElementById("precedentiChat"), aggiornaChat=document.getElementById("aggiornaChat");
 const avatarMittenti=new Map();
 let nomeDestinatario = 'Altro utente';
   async function avvia() {
@@ -95,6 +96,7 @@ let nomeDestinatario = 'Altro utente';
     }
 
     utenteId = user.id;
+    if(!destinatarioId||! /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(destinatarioId)||destinatarioId===utenteId){stato.textContent='Apri una conversazione scegliendo un altro utente.';invia.disabled=true;return;}
 const { data: profiloChat, error: erroreNome } = await supabaseClient
   .from('nomi_chat')
   .select('nome')
@@ -117,24 +119,23 @@ if (!erroreNome && profiloChat?.nome) {
     await caricaMessaggi();
   }
 
-  async function caricaMessaggi() {
-    const { data, error } = await supabaseClient
-      .from('messaggi')
-      .select('*')
-      .or(
-        `and(mittente_id.eq.${utenteId},destinatario_id.eq.${destinatarioId}),and(mittente_id.eq.${destinatarioId},destinatario_id.eq.${utenteId})`
-      )
-      .order('created_at', { ascending: true });
-
-    if (error) {
-      stato.textContent = 'Errore nel caricamento dei messaggi.';
-      console.error(error);
-      return;
-    }
-
-    conversazione.replaceChildren();
-
-    for (const messaggio of data) {
+  async function caricaMessaggi(precedenti=false) {
+    if(caricamentoChat||!utenteId||!destinatarioId||(precedenti&&!cursoreChat))return;
+    caricamentoChat=true;precedentiChat.disabled=aggiornaChat.disabled=true;invia.disabled=true;
+    try{
+      const dataCursore=cursoreChat?.created_at;
+      const filtroCursore=!precedenti?'':dataCursore===null?',created_at.is.null,id.lt.'+cursoreChat.id:',or(created_at.lt.'+dataCursore+',and(created_at.eq.'+dataCursore+',id.lt.'+cursoreChat.id+'),created_at.is.null)';
+      const {data,error}=await supabaseClient.from('messaggi')
+        .select('id,mittente_id,destinatario_id,testo,created_at')
+        .or(`and(mittente_id.eq.${utenteId},destinatario_id.eq.${destinatarioId}${filtroCursore}),and(mittente_id.eq.${destinatarioId},destinatario_id.eq.${utenteId}${filtroCursore})`)
+        .order('created_at',{ascending:false,nullsFirst:false}).order('id',{ascending:false}).limit(51);
+      if(error){stato.textContent='Errore nel caricamento dei messaggi. Riprova.';return;}
+      const righe=(data||[]).slice(0,50);
+      if(!precedenti){conversazione.replaceChildren();cursoreChat=null;}
+      if(righe.length)cursoreChat=righe[righe.length-1];
+      precedentiChat.hidden=(data||[]).length<=50;
+      const frammento=document.createDocumentFragment();
+      for(const messaggio of righe.reverse()){
       const elemento = document.createElement('div');
       elemento.className = 'messaggio' +
         (messaggio.mittente_id === utenteId ? ' mio' : '');
@@ -143,16 +144,21 @@ if (!erroreNome && profiloChat?.nome) {
       const avatar=avatarMittenti.get(messaggio.mittente_id)?.cloneNode(true);
       const nome=document.createElement('strong');nome.textContent=mio?'Tu':nomeDestinatario;
       const corpo=document.createElement('div');corpo.textContent=messaggio.testo;corpo.style.whiteSpace='pre-wrap';
-      const ora=document.createElement('small');ora.textContent=new Date(messaggio.created_at).toLocaleString('it-IT',{timeZone:'Europe/Rome',dateStyle:'short',timeStyle:'short'});
-      const intestazione=document.createElement('div');intestazione.className='mittente-chat';if(avatar)intestazione.append(avatar);intestazione.append(nome);elemento.append(intestazione,corpo,ora);riga.append(elemento);conversazione.append(riga);
-    }
+      const ora=document.createElement('small');ora.textContent=messaggio.created_at?new Date(messaggio.created_at).toLocaleString('it-IT',{timeZone:'Europe/Rome',dateStyle:'short',timeStyle:'short'}):'Data non disponibile';
+      const intestazione=document.createElement('div');intestazione.className='mittente-chat';if(avatar)intestazione.append(avatar);intestazione.append(nome);elemento.append(intestazione,corpo,ora);riga.append(elemento);frammento.append(riga);
+      }
+      if(precedenti)conversazione.prepend(frammento);else conversazione.append(frammento);
+      stato.textContent=righe.length?'Conversazione privata':precedenti?'Nessun altro messaggio.':'Non ci sono ancora messaggi.';
+    }finally{caricamentoChat=false;precedentiChat.disabled=aggiornaChat.disabled=invia.disabled=false;}
   }
+  precedentiChat.onclick=()=>caricaMessaggi(true);
+  aggiornaChat.onclick=()=>caricaMessaggi();
 
   invia.addEventListener('click', async () => {
     const contenuto = testo.value.trim();
     if (!contenuto || !utenteId || !destinatarioId) return;
 
-    invia.disabled = true;
+    invia.disabled = true;aggiornaChat.disabled=precedentiChat.disabled=true;
 
     const { error } = await supabaseClient
       .from('messaggi')
@@ -162,7 +168,7 @@ if (!erroreNome && profiloChat?.nome) {
         testo: contenuto
       });
 
-    invia.disabled = false;
+    invia.disabled = false;aggiornaChat.disabled=precedentiChat.disabled=false;
 
     if (error) {
       stato.textContent = error.code==='P0001' && error.message?.includes('Limite temporaneo raggiunto') ? 'Hai inviato molti messaggi. Attendi fino a un minuto e riprova: il testo è ancora qui.' : 'Impossibile inviare il messaggio.';
