@@ -26,7 +26,7 @@ body{background:#fffdf1;color:#263b31}main{max-width:900px;background:transparen
 <p>Il tuo nome:</p>
 <input type="text" id="nome" placeholder="Scrivi il tuo nome">
     <p>Il tuo Comune:</p>
-<input type="text" id="comune" placeholder="Scrivi il tuo Comune">
+<input type="text" id="comune" placeholder="Es. Palosco (BG)"><small id="comuneInfo">Scegli il comune con la sigla della provincia.</small>
     <p>Il tuo numero di telefono (privato):</p>
 <input type="tel" id="telefono" placeholder="Es. 3331234567">
     <p>Scegli il tuo ruolo:</p>
@@ -51,12 +51,13 @@ body{background:#fffdf1;color:#263b31}main{max-width:900px;background:transparen
 <p>🔒 Il tuo numero di telefono è privato e non sarà visibile agli altri utenti.</p>
 <p id="messaggio">Verifica dell’accesso in corso...</p><button id="esci" type="button" hidden>Esci dall’account</button>
   </section></main>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="geo-solidale.js?v=1"></script><script src="avatar.js?v=6"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="comuni.js?v=1"></script><script src="avatar.js?v=6"></script>
   <script>
     const supabaseClient = supabase.createClient(
       'https://svudedpkugiehiezfupd.supabase.co',
       'sb_publishable_g05v_CHcx1c-ua7J36IKog_nnTxaJUB'
     );
+    const selezioneComune=comuneItaliano.collega(supabaseClient,document.getElementById("comune"),document.getElementById("comuneInfo"));
     async function verificaAccesso() {
       const { data: { user }, error } = await supabaseClient.auth.getUser();
       if (error || !user) {
@@ -79,7 +80,7 @@ document.getElementById('stato-email').textContent = emailConfermata
 function mostraImpostazioni(){const s=document.getElementById('impostazioni');s.hidden=false;s.scrollIntoView({block:'start'});}
 document.querySelectorAll('a[href="#impostazioni"]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();mostraImpostazioni();}));
 document.getElementById('apri-pet').onclick=()=>{const m=document.getElementById('menu-pet');m.hidden=!m.hidden;document.getElementById('apri-pet').setAttribute('aria-expanded',String(!m.hidden));};
-(async()=>{const {data:{user}}=await supabaseClient.auth.getUser();if(!user)return;const box=document.getElementById('ultimi-solidali');const {data,error}=await supabaseClient.from('annunci_solidali').select('id,autore_id,titolo,comune,categoria,foto,created_at').eq('stato','pubblicato').order('created_at',{ascending:false}).limit(100);box.replaceChildren();if(error||!data.length){box.textContent=error?'Bacheca temporaneamente non disponibile.':'Nessun annuncio pubblicato al momento.';return}for(const a of (await geoSolidale.ordina(supabaseClient,user,data)).slice(0,5)){const card=document.createElement('article'),info=document.createElement('div'),link=document.createElement('a'),meta=document.createElement('p');link.href='solidale.html?categoria='+encodeURIComponent(a.categoria)+'#annuncio-'+a.id;link.textContent=a.titolo;meta.textContent=({smarrito:'Smarrito',aiuto:'In difficoltà',adozione:'Adozione'})[a.categoria]+' · '+a.comune+(a.km!=null?' · circa '+Math.round(a.km)+' km':'')+' · '+new Date(a.created_at).toLocaleDateString('it-IT');info.append(link,meta);if(a.foto){const {data:u}=await supabaseClient.storage.from('foto-solidali').createSignedUrl(a.autore_id+'/'+a.id,600);if(u){const img=document.createElement('img');img.src=u.signedUrl;img.alt='Foto animale';card.append(img)}}card.append(info);box.append(card)}})();
+(async()=>{const {data:{user}}=await supabaseClient.auth.getUser();if(!user)return;const box=document.getElementById('ultimi-solidali');const {data,error}=await supabaseClient.rpc('cerca_annunci_solidali',{p_categoria:'tutti',p_raggio:'tutti',p_stato:'tutti',p_pagina:0,p_target:null});box.replaceChildren();if(error||!data?.annunci?.length){box.textContent=error?'Bacheca temporaneamente non disponibile.':'Nessun annuncio pubblicato al momento.';return}for(const a of data.annunci.slice(0,5)){const card=document.createElement('article'),info=document.createElement('div'),link=document.createElement('a'),meta=document.createElement('p');link.href='solidale.html?categoria='+encodeURIComponent(a.categoria)+'#annuncio-'+a.id;link.textContent=a.titolo;meta.textContent=({smarrito:'Smarrito',aiuto:'In difficoltà',adozione:'Adozione'})[a.categoria]+' · '+a.comune+(a.km!=null?' · circa '+Math.round(a.km)+' km':'')+' · '+new Date(a.created_at).toLocaleDateString('it-IT');info.append(link,meta);if(a.foto){const {data:u}=await supabaseClient.storage.from('foto-solidali').createSignedUrl(a.autore_id+'/'+a.id,600);if(u){const img=document.createElement('img');img.src=u.signedUrl;img.alt='Foto animale';card.append(img)}}card.append(info);box.append(card)}})();
 (async()=>{const {data:{user}}=await supabaseClient.auth.getUser();if(!user)return;const db=supabaseClient,el=id=>document.getElementById(id),bucket=db.storage.from('avatar-utenti'),path=user.id+'/profilo';await mostraAvatar(db,user.id,el('avatar-mio'));const {data:attuale}=await db.from('avatar_utenti').select('simbolo').eq('utente_id',user.id).maybeSingle();if(attuale?.simbolo&&attuale.simbolo!=='foto')el('avatar-simbolo').value=attuale.simbolo;el('avatar-file').onchange=()=>{const file=el('avatar-file').files[0];el('foto-scelta').textContent=file?file.name:'Nessuna foto selezionata';el('avatar-carica').disabled=!file;};async function salva(simbolo){const {error}=await db.from('avatar_utenti').upsert({utente_id:user.id,simbolo});if(error)throw error;await mostraAvatar(db,user.id,el('avatar-mio'));}async function azione(f){el('avatar-salva').disabled=el('avatar-carica').disabled=true;try{await f();el('avatar-esito').textContent='Avatar aggiornato.';}catch(e){el('avatar-esito').textContent='Operazione non riuscita.';}finally{el('avatar-salva').disabled=false;el('avatar-carica').disabled=!el('avatar-file').files.length;}}el('avatar-salva').onclick=()=>azione(async()=>{await salva(el('avatar-simbolo').value);await bucket.remove([path]);});el('avatar-carica').onclick=()=>azione(async()=>{const file=el('avatar-file').files[0];if(!file||!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>5242880)throw Error('File');const {error}=await bucket.upload(path,file,{upsert:true,contentType:file.type});if(error)throw error;await salva('foto');});})();
     
 async function caricaRuolo() {
@@ -106,7 +107,7 @@ async function caricaRuolo() {
    document.getElementById('comune').value = data.comune || '';
     document.getElementById('telefono').value = data.telefono || '';
   }
-  if(!data?.nome||!data?.ruolo){document.getElementById("impostazioni").hidden=false;document.getElementById("dati-profilo").open=true;}
+  if(!data?.nome||!data?.ruolo||!data?.comune){document.getElementById("impostazioni").hidden=false;document.getElementById("dati-profilo").open=true;}
 }
 function aggiornaTestata(nome,comune,ruolo){document.getElementById("benvenuto-angel").textContent=nome?"Ciao, "+nome+"!":"Benvenuto nella community!";document.getElementById("nome-testata").textContent=nome||"Il tuo profilo";document.getElementById("comune-testata").textContent=comune||"";document.getElementById("ruolo-testata").textContent=({custode:"Custode",proprietario:"Proprietario",entrambi:"Proprietario e custode"})[ruolo]||"";}
 caricaRuolo();
@@ -115,9 +116,9 @@ document.getElementById('salva-profilo').addEventListener('click', async () => {
   const messaggio = document.getElementById('esito-profilo');
   const ruolo = document.getElementById('ruolo').value;
 const nome = document.getElementById('nome').value.trim();
-  const comune = document.getElementById('comune').value.trim();
+  const comuneInserito = document.getElementById('comune').value.trim();
   const telefono = document.getElementById('telefono').value.trim();
-  if (!nome || !comune) {
+  if (!nome || !comuneInserito) {
     messaggio.textContent = 'Inserisci nome e comune.';
     return;
   }
@@ -136,6 +137,8 @@ const nome = document.getElementById('nome').value.trim();
     return;
   }
 
+  const comune=await selezioneComune.verifica();
+  if(!comune){messaggio.textContent='Verifica il comune e riprova.';return;}
   const { error } = await supabaseClient
     .from('profili')
   .upsert({ id: user.id, nome: nome, comune: comune, ruolo: ruolo, telefono: telefono }, { onConflict: 'id' });
