@@ -169,9 +169,10 @@ if (animaleInModifica) {
     .from('animali')
     .update(datiAnimale)
     .eq('id', animaleInModifica)
-    .eq('proprietario_id', user.id);
+    .eq('proprietario_id', user.id)
+    .select('id');
 
-  error = risultato.error;
+  error = risultato.error || (risultato.data?.length === 1 ? null : new Error('Animale non trovato o modifica non autorizzata.'));
 } else {
   const risultato = await supabaseClient
     .from('animali')
