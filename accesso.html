@@ -47,9 +47,9 @@
     #messaggio { margin-top: 16px; }
     a { color: #176b50; }
   </style>
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#176b52"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Angel Zampetta"><link rel="apple-touch-icon" sizes="180x180" href="icon-180.png"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><link rel="stylesheet" href="stile-angel.css?v=1"></head>
-<body>
-  <div class="contenitore"><img class="aza-auth-logo" src="icon-192.png" width="64" height="64" alt="">
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#176b52"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Angel Zampetta"><link rel="apple-touch-icon" sizes="180x180" href="icon-180.png"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><link rel="stylesheet" href="stile-angel.css?v=2"></head>
+<body><a class="aza-skip" href="#contenuto-principale">Salta al contenuto</a>
+  <main class="contenitore" id="contenuto-principale" tabindex="-1"><img class="aza-auth-logo" src="icon-192.png" width="64" height="64" alt="">
     <h1>🐾 Angel Zampetta Amica</h1>
     <h2>Accedi al tuo account</h2>
 
@@ -59,7 +59,7 @@
 
       <label for="password">Password</label>
       <input id="password" type="password" required autocomplete="current-password">
-<button type="button" id="mostraPassword">👁️ Mostra password</button>
+<button type="button" id="mostraPassword" aria-controls="password">Mostra password</button>
       <button type="submit">Accedi</button>
     </form>
 
@@ -68,7 +68,7 @@
       <a href="registrazione.html">Registrati</a>
     </p>
    <p><a href="recupera-password.html">Hai dimenticato la password?</a></p>
-  </div>
+  </main>
 
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js" integrity="sha384-A97u3Qnt9GZHURO9YJZRe7VQgGUeFzcv6I1oIGnUTxQrCxnpQMwR0/G8F2zt9abZ" crossorigin="anonymous"></script>
@@ -117,8 +117,8 @@
     const visibile = campoPassword.type === 'text';
     campoPassword.type = visibile ? 'password' : 'text';
     occhio.textContent = visibile
-      ? '👁️ Mostra password'
-      : '🙈 Nascondi password';
+      ? 'Mostra password'
+      : 'Nascondi password';
   });
 </script>
 

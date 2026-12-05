@@ -1,0 +1,21 @@
+name: Revisione mobile isolata
+on:
+  push:
+    branches: ['test/supabase-js-2.119.2']
+permissions:
+  contents: read
+jobs:
+  mobile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Controlla viewport e tastiera in Chromium
+        shell: bash
+        run: |
+          set -euo pipefail
+          git clone --quiet --single-branch --branch test/supabase-js-2.119.2 https://github.com/angelzampettaamica-creator/angel-zampetta-amica.git checkout
+          cd checkout
+          git checkout --quiet "$GITHUB_SHA"
+          npm install --no-audit --no-fund --no-save playwright@1.57.0
+          ./node_modules/.bin/playwright install chromium
+          node docs/test/mobile-accessibility.mjs

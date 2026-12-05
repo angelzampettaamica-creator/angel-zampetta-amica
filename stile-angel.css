@@ -87,3 +87,28 @@ html.aza-theme {color-scheme:light; -webkit-text-size-adjust:100%;}
 .aza-theme[data-aza-page="form"] label{font-weight:600;}
 .aza-theme[data-aza-page="document"] main nav{font-size:14px;gap:12px;}
 .aza-theme[data-aza-page="chat"] .ritorno{background:var(--aza-pale);border:1px solid var(--aza-border);border-radius:10px;}
+
+/* Mobile navigation and keyboard access. */
+.aza-theme .aza-skip {
+  position:fixed; z-index:100; inset:12px auto auto 12px;
+  max-width:calc(100% - 24px); padding:10px 14px; border-radius:8px;
+  background:var(--aza-deep); color:#fff; font-weight:700;
+  transform:translateY(calc(-100% - 20px));
+}
+.aza-theme .aza-skip:focus {transform:none;}
+.aza-theme #contenuto-principale {scroll-margin-block-start:12px;}
+.aza-theme :is(.aza-nav,.nav-chat) a {overflow-wrap:anywhere;}
+.aza-theme[data-aza-page="dashboard"] .bottom-nav a {overflow-wrap:anywhere;}
+.aza-theme[data-aza-page="auth"] #mostraPassword {min-height:44px;}
+@media (max-width:600px) {
+  .aza-theme :is(.aza-nav,.nav-chat) a {font-size:12px; padding-inline:4px;}
+  .aza-theme[data-aza-page="list"] #filtro {display:block;width:100%;margin-block:6px 12px;}
+  .aza-theme[data-aza-page="home"] header nav a {display:inline-flex;align-items:center;min-height:44px;}
+  .aza-theme[data-aza-page="dashboard"] {scroll-padding-bottom:calc(96px + env(safe-area-inset-bottom));}
+  .aza-theme[data-aza-page="dashboard"] .bottom-nav a {font-size:11px;padding-inline:2px;}
+}
+@media (max-width:400px) {
+  .aza-theme :is(.aza-nav,.nav-chat) {grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;padding:5px;}
+  .aza-theme :is(.aza-nav,.nav-chat) a {grid-column:span 2;}
+  .aza-theme :is(.aza-nav,.nav-chat) a:nth-last-child(-n + 2) {grid-column:span 3;}
+}
