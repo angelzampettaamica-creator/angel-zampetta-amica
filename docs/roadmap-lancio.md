@@ -122,3 +122,17 @@ Restano aperti i test di login, recupero password e download delle foto tramite 
 ### Step 2 — allineamento permessi Storage nel progetto di prova, 5 dicembre
 Confrontata private.account_sospeso(uuid) tra originale e Angel Test Ripristino. Corpo della funzione coincidente. Nel progetto di prova mancavano a authenticated USAGE sullo schema private ed EXECUTE sulla funzione. Applicati entrambi esclusivamente al progetto di prova e riverificata la parità. Anon e service_role non hanno ricevuto questi permessi. Originale consultato in sola lettura.
 Verifiche SQL con identità simulate su prova-finale.jpg: inserimento e aggiornamento dei metadati come proprietario 2/2 PASS; rollback verificato, zero righe residue. La precedente prova SQL di cancellazione è stata bloccata dal trigger gestito Storage. Il collaudo API con account e file fittizi resta aperto: endpoint HTTPS non raggiungibile dalla sessione desktop e browser in timeout. Nessun account o file creato tramite API. Nessuna spesa. Step 2 in corso.
+
+### Step 2 — esito dei controlli finali eseguibili, 5 dicembre
+
+**Completati nel progetto Angel Test Ripristino**
+- RLS attiva su 26/26 tabelle. Nessun grant su relazioni o colonne per anon. Diciannove funzioni SECURITY DEFINER pubbliche con search_path esplicito, zero eseguibili da anon. La vista custodi_ricerca usa security_invoker. Nessun privilegio CREATE per authenticated negli schemi public e private.
+- Quattro bucket privati, limiti 5 MiB e MIME JPEG/PNG/WebP, 19 policy Storage. Zero oggetti e account lasciati nel progetto di prova. Confermati i permessi allineati di account_sospeso e le 2 prove SQL sui metadati della sessione precedente.
+- Security Advisor di prova: 0 ERROR, 0 WARN, 6 INFO sulle tabelle RLS senza policy. Su tutte e sei, nessun accesso diretto rilevato per authenticated. Performance Advisor: 4 WARN per policy permissive multiple e 18 INFO per indici inutilizzati; verifica operativa rinviata a dati rappresentativi. Health Advisor: nessuna segnalazione restituita.
+- Controllo statico su nove file frontend, inclusi i quattro moduli account, service worker e pagine animali, amministrazione, messaggi e notifiche. Nessuna corrispondenza per i pattern di chiavi elevate o private cercati, né assegnazioni innerHTML o uso di eval nei file esaminati. Il client Supabase è ancora caricato con CDN @2 nelle pagine esaminate. Verifica limitata a questi file.
+
+**Aperti**
+- Storage via API con account e file fittizi: upload, download, URL firmati, sostituzione, cancellazione e isolamento tra utenti. Il collaudo SQL sui metadati è già registrato. Blocco precedente di connettività HTTPS, nessun nuovo tentativo ripetuto.
+- Privilegi TRUNCATE e TRIGGER presenti per authenticated su public.animali e public.profili_custodi nel progetto di prova. Rilevati dal catalogo senza eseguire operazioni distruttive. Verificare la necessità e rimuoverli con una migrazione dedicata prima di dichiarare concluso lo Step 2.
+- Login e recupero password reali, redirect Auth, conferma email, limiti Auth e collaudo browser con ruoli positivi. Fissare e verificare la versione della dipendenza Supabase e completare la revisione del frontend. Il risultato del Security Advisor riguarda esclusivamente il progetto di prova.
+- Step 1 e 2 in corso. Contatore invariato. Nessuna modifica al database originale, nessuna spesa.
