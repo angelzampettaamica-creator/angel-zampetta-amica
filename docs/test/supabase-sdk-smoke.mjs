@@ -42,3 +42,11 @@ assert.equal((await bucket.remove(['fixture.jpg'])).error, null);
 assert.equal(requests.length, 8);
 console.log('Supabase JS 2.119.2: 9/9 verifiche SDK con trasporto simulato');
 console.log('sha384-' + createHash('sha384').update(bytes).digest('base64'));
+
+const pages = ["area-personale.html","accesso.html","registrazione.html","recupera-password.html","nuova-password.html","profilo-custode.html","i-miei-animali.html","le-mie-prenotazioni.html","i-miei-messaggi.html","messaggi.html","notifiche.html","amministrazione.html","solidale.html","assistenza.html","cerca-custodi.html","richiedi-prenotazione.html","segnala.html"];
+const expected = 'sha384-' + createHash('sha384').update(bytes).digest('base64');
+for (const page of pages) {
+  const html = fs.readFileSync(page, 'utf8');
+  assert.ok(html.includes('src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js" integrity="' + expected + '" crossorigin="anonymous"'), page);
+}
+console.log('17/17 pagine con URL immutabile e SRI corrispondente');
