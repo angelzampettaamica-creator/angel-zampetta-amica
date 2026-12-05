@@ -1,0 +1,21 @@
+name: Collaudo isolato Supabase JS 2.119.2
+on:
+  push:
+    branches: ['test/supabase-js-2.119.2']
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Scarica i due bundle ed esegui le asserzioni SDK
+        shell: bash
+        run: |
+          set -euo pipefail
+          git clone --quiet --single-branch --branch 'test/supabase-js-2.119.2' https://github.com/angelzampettaamica-creator/angel-zampetta-amica.git checkout
+          cd checkout
+          curl -fsSL --max-time 30 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js' -o cdn.js
+          curl -fsSL --max-time 30 'https://registry.npmjs.org/@supabase/supabase-js/-/supabase-js-2.119.2.tgz' -o npm.tgz
+          tar -xOzf npm.tgz package/dist/umd/supabase.js > npm.js
+          node docs/test/supabase-sdk-smoke.mjs cdn.js npm.js
