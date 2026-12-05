@@ -218,3 +218,11 @@ Ottimizzata la PWA sul ramo di prova. Manifest e registrazione del service worke
 Collaudo isolato Chromium e WebKit superato per offline, Riprova online, attesa dell’aggiornamento, attivazione alla riapertura e isolamento cache. Verificati manifest e sette file immagine e, in Chromium, idoneità DevTools del manifest e area maskable. [Evidenza](https://github.com/angelzampettaamica-creator/angel-zampetta-amica/actions/runs/47567934685). Restano prove su Android e iPhone fisici, in HTTPS, con installazione nativa e flussi autenticati di prova.
 
 [Guida e valutazione store](pwa-installazione-e-store.md): PWA da browser come prima strada gratuita; Google Play con Trusted Web Activity valutabile in seguito; App Store subordinato a revisione Apple, requisiti di funzionalità e cancellazione account. Nessuna iscrizione, spesa o pubblicazione. Step 8 in corso per prove fisiche.
+
+## Step 9 — programma beta a inviti e verifiche, 5 dicembre
+
+Preparati [programma beta](beta-testing-fase-9.md) e [scheda di segnalazione](beta-scheda-segnalazione.md). Proposta di 9 partecipanti (3 proprietari, 3 custodi, 3 ruoli amministrativi) in cinque giornate. Undici scenari prioritari, classificazione P0–P3, raccolta privata, evidenze depurate e criteri espliciti di via libera. Nessun invito avviato. Nel programma è presente un unico elenco delle operazioni che richiedono il fondatore.
+
+Nuove verifiche di servizi reali in Supabase locale effimero: due conferme Mailpit, login, recupero e nuova password, upload/download/URL firmato, isolamento e rimozione via Storage API con policy fittizie limitate al proprietario. [Workflow](https://github.com/angelzampettaamica-creator/angel-zampetta-amica/actions/runs/47568389227). Nessuna consegna email esterna, nessun accesso al backend originale. Sul progetto Angel Test Ripristino osservati zero account, file, prenotazioni e amministratori, quattro bucket privati. Confermate le suite browser isolate e l’evidenza PWA delle fasi precedenti.
+
+**Aperti prima degli inviti:** host HTTPS di prova, SMTP e flussi reali sullo staging, canale privato e procedure privacy, cancellazione effettiva, ruoli e dispositivi fisici. Step 9 preparato; beta con partecipanti non ancora avviata. Nessuna pubblicazione sul sito o spesa.
