@@ -50,7 +50,7 @@ a { color: #187456; }
 <p>Gestisci le richieste di Angel Zampetta Amica.</p>
 <a href="area-personale.html">← Area personale</a>
 
-<div style="margin:18px 0"><label for="filtro">Visualizza prenotazioni</label><select id="filtro"><option value="attive">In corso e in attesa</option><option value="storico">Storico concluse</option><option value="archivio">Rifiutate e annullate</option><option value="nascoste">Nascoste (ripristinabili)</option><option value="tutte">Tutte</option></select></div><h2>📥 Richieste ricevute</h2>
+<div style="margin:18px 0"><label for="filtro">Visualizza prenotazioni</label><select id="filtro"><option value="attive">In corso e in attesa</option><option value="storico">Storico e da confermare</option><option value="archivio">Rifiutate e annullate</option><option value="nascoste">Nascoste (ripristinabili)</option><option value="tutte">Tutte</option></select></div><h2>📥 Richieste ricevute</h2>
 <div id="ricevute">Caricamento...</div>
 
 <h2>📤 Richieste inviate</h2>
@@ -72,7 +72,8 @@ const etichette = {
   in_attesa: '⏳ In attesa',
   accettata: '✅ Accettata',
   rifiutata: '❌ Rifiutata',
-  annullata: '🚫 Annullata'
+  annullata: '🚫 Annullata',
+  completata: '🐾 Custodia completata'
 };
 
 function elemento(tag, testo) {
@@ -143,7 +144,7 @@ async function caricaLista(campoId, contenitore, ricevuta) {
   const visibili=data.filter(p=>{
     if(idsNascoste.has(p.id))return filtro==="nascoste";
     if(filtro==="nascoste")return false;
-    const gruppo=['rifiutata','annullata'].includes(p.stato)?'archivio':p.stato==='accettata'&&p.data_fine<oggi?'storico':'attive';
+    const gruppo=['rifiutata','annullata'].includes(p.stato)?'archivio':(p.stato==='completata'||(p.stato==='accettata'&&p.data_fine<oggi))?'storico':'attive';
     return filtro==='tutte'||filtro===gruppo;
   });
   if(!visibili.length){contenitore.textContent='Nessuna prenotazione in questa sezione.';return;}
@@ -263,18 +264,24 @@ if (!ricevuta) {
       scheda.appendChild(annulla);
     }
 
-    if(p.stato==='accettata' && p.data_fine<oggi){
-      stato.textContent='Periodo previsto terminato';
+    if(p.stato==='completata' || (p.stato==='accettata' && p.data_fine<oggi)){
+      stato.textContent=p.stato==='completata'?'🐾 Custodia completata':'Periodo previsto terminato — da confermare';
       const recensione=recensioni?.find(r=>r.prenotazione_id===p.id);
       if(recensione){campo(scheda,'Recensione','★'.repeat(recensione.voto)+' '+recensione.voto+'/5');if(recensione.commento)campo(scheda,'Commento',recensione.commento);if(recensione.created_at)campo(scheda,'Recensione pubblicata il',new Date(recensione.created_at).toLocaleString('it-IT',{timeZone:'Europe/Rome'}));}
-      else if(!ricevuta&&!erroreRecensioni){
+      if(p.stato==='accettata'){
+        if(!ricevuta){
+          const fine=elemento('button','Conferma fine custodia');
+          fine.onclick=()=>{if(window.confirm('Confermi che il servizio è stato effettivamente svolto e concluso?'))aggiorna(p.id,'completata',fine,fine);};
+          scheda.append(fine,elemento('p','Se il servizio non è stato svolto, non confermare. Contatta l’assistenza.'));
+        }else scheda.append(elemento('p','In attesa della conferma del proprietario.'));
+      }else if(!recensione&&!ricevuta&&!erroreRecensioni){
         const form=document.createElement('form');
         const voto=document.createElement('fieldset');voto.append(elemento('legend','Valutazione'));
         let valoreVoto=0;const stelle=[];
         for(let i=1;i<=5;i++){const b=elemento('button','☆');b.type='button';b.setAttribute('aria-label',i+' stelle');b.setAttribute('aria-pressed','false');b.style.cssText='background:transparent;color:#a66a00;font-size:30px;padding:4px 8px;margin:0';b.onclick=()=>{valoreVoto=i;stelle.forEach((s,j)=>{s.textContent=j<i?'★':'☆';s.setAttribute('aria-pressed',String(j+1===i));});};stelle.push(b);voto.append(b);}
         const commento=document.createElement('textarea');commento.maxLength=1000;commento.placeholder='Racconta la tua esperienza (facoltativo)';commento.setAttribute('aria-label','Commento');commento.style.cssText='display:block;width:100%;box-sizing:border-box;margin:10px 0';
         const invia=elemento('button','Pubblica recensione');const esito=elemento('p','');esito.setAttribute('role','status');
-        const conferma=document.createElement('input');conferma.type='checkbox';conferma.required=true;const label=document.createElement('label');label.append(conferma,document.createTextNode(' Confermo che il servizio è stato effettivamente svolto.'));form.append(elemento('h4','Lascia una recensione'),label,voto,commento,invia,esito);
+        form.append(elemento('h4','Lascia una recensione'),voto,commento,invia,esito);
         form.onsubmit=async e=>{e.preventDefault();if(!valoreVoto){esito.textContent='Seleziona le stelle.';return;}if(!confirm('Pubblicare la recensione? Non sarà modificabile in questa versione.'))return;invia.disabled=true;const {error}=await db.from('recensioni').insert({prenotazione_id:p.id,proprietario_id:utenteId,custode_id:p.custode_id,voto:valoreVoto,commento:commento.value.trim()});if(error){esito.textContent='Recensione non salvata: '+error.message;invia.disabled=false;return;}await carica();};
         scheda.appendChild(form);
       }
@@ -300,8 +307,8 @@ async function aggiorna(id, nuovoStato, accetta, rifiuta) {
     .from('prenotazioni')
     .update({stato: nuovoStato})
     .eq('id', id)
-    .eq(nuovoStato === 'annullata' ? 'proprietario_id' : 'custode_id', utenteId)
-    .eq('stato', 'in_attesa')
+    .eq(['annullata','completata'].includes(nuovoStato) ? 'proprietario_id' : 'custode_id', utenteId)
+    .eq('stato', nuovoStato==='completata'?'accettata':'in_attesa')
     .select('id');
 
   if (error || !data || data.length !== 1) {
@@ -316,6 +323,8 @@ async function aggiorna(id, nuovoStato, accetta, rifiuta) {
   await carica();
 }
 
+const filtroLink=new URLSearchParams(location.search).get('filtro');
+if(['attive','storico','archivio','tutte','nascoste'].includes(filtroLink))document.getElementById('filtro').value=filtroLink;
 document.getElementById("filtro").onchange=carica;
 carica();
 </script>
