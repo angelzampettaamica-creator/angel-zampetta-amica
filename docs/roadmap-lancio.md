@@ -186,3 +186,11 @@ Aperti: verifica visiva e di leggibilità sui dispositivi reali, screen reader, 
 **Collaudo browser isolato.** Chromium con risposte simulate, senza traffico verso il backend: caricamento del profilo e selezione delle taglie, accettazione prenotazione, recensione nello storico, invio e visualizzazione messaggio, notifica segnata e filtrata come letta, annuncio Solidale e pannello (diniego e fondatore). Il primo giro si è fermato sulla selezione/attesa della recensione nello storico. Corretta l’asserzione e verificato il passaggio della suite: https://github.com/angelzampettaamica-creator/angel-zampetta-amica/actions/runs/47564833137.
 
 **Ancora aperto.** Sessioni browser con account autenticati su servizi di prova reali, recupero password, upload/download e verifica API Storage. Le prove SQL e browser sono distinte e non dimostrano l’intero tragitto UI–API–DB con sessioni reali. Nessun merge, pubblicazione, modifica al database originale o acquisto.
+
+## Step 5 — revisione legale e operativa, 5 dicembre
+
+**Bozze preparate sul ramo di prova.** Aggiornate Informativa privacy, Condizioni, Regole community e Assistenza e aggiunto il [dossier di revisione](revisione-legale-fase-5.md). Il dossier contiene finalità e basi proposte, inventario e tempi di conservazione da approvare, procedura per diritti e cancellazione, responsabilità per la custodia, gestione di emergenze e controversie, moderazione e fonti ufficiali UE e italiane. Allineati gli annullamenti ai flussi effettivi e chiarito che il ticket privacy non esegue cancellazioni automatiche.
+
+**Verifica professionale aperta.** Identità e contatti del gestore, qualificazione DSA e Codice del consumo, professionisti/privati, responsabilità e coperture, minori, foro/ADR, basi GDPR, fornitori e trasferimenti, retention e procedura diritti. Da attivare i canali fuori dall’account e collaudare cancellazione Auth/Storage, sessioni e backup, contestazioni e moderazione. I testi restano bozze e non sono approvati per il lancio.
+
+Nessuna pubblicazione sul sito, modifica al database, invio a terzi o spesa. Step 5 in corso.
