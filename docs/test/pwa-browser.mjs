@@ -8,7 +8,9 @@ const origin = 'http://127.0.0.1:' + port;
 const base = origin + '/angel/';
 const mime = { '.html':'text/html; charset=utf-8', '.js':'text/javascript', '.css':'text/css', '.png':'image/png', '.webmanifest':'application/manifest+json' };
 let version = 'v2';
+let disconnectOrigin = false;
 const server = createServer(async (req,res) => {
+  if (disconnectOrigin) { req.socket.destroy(); return; }
   const match = new URL(req.url, origin).pathname.match(/^\/angel\/([a-z0-9._-]*)$/i);
   if (!match) { res.writeHead(404).end(); return; }
   const file = match[1] || 'index.html';
@@ -84,11 +86,15 @@ try {
         return (await cache.keys()).map(request => new URL(request.url).pathname).sort();
       });
       assert.deepEqual(stored, ['/angel/icon-192.png','/angel/offline.html']);
-      await context.setOffline(true);
+      if (engine === chromium) await context.setOffline(true);
+      else disconnectOrigin = true;
       await page.goto(base + 'le-mie-prenotazioni.html');
       await page.getByRole('heading', { name:'Connessione non disponibile' }).waitFor();
       await page.waitForFunction(() => document.querySelector('main img').naturalWidth > 0);
-      await context.setOffline(false);
+      if (engine === chromium) await context.setOffline(false);
+      else disconnectOrigin = false;
+      await page.getByRole('button', { name:'Riprova' }).click();
+      await page.getByRole('heading', { name:/Le mie prenotazioni/ }).waitFor();
       await page.goto(base);
       await page.getByRole('heading', { level:1, name:/Oggi aiuti tu/ }).waitFor();
 
