@@ -79,6 +79,8 @@
 
     document.getElementById('accesso').addEventListener('submit', async function(evento) {
       evento.preventDefault();
+      const pulsante = evento.currentTarget.querySelector('button[type="submit"]');
+      if (pulsante.disabled) return;
 
       const email = document.getElementById('email').value.trim();
       const password = document.getElementById('password').value;
@@ -86,6 +88,8 @@
 
       messaggio.textContent = 'Accesso in corso...';
 
+      pulsante.disabled = true;
+      try {
       const { error } = await supabaseClient.auth.signInWithPassword({
         email: email,
         password: password
@@ -96,6 +100,11 @@
       } else {
         messaggio.textContent = 'Accesso effettuato con successo! 🐾';
         window.location.href = 'area-personale.html';
+      }
+      } catch (e) {
+        messaggio.textContent = 'Connessione non riuscita. Riprova tra poco.';
+      } finally {
+        pulsante.disabled = false;
       }
     });
   </script>
