@@ -10,3 +10,5 @@
 | Apertura beta e lancio | Titolare, con autorizzazioni distinte | Fuori dal collaudo privato attuale |
 
 Perimetro tecnico attuale: la finalizzazione è riservata all’operatore. Rimuove l’account già bloccato e i dati puramente operativi del caso semplice, una volta rimossi i file via API. I casi con dipendenze condivise rimangono bloccati per verifica. L’approvazione dello schema generale per i collaudi non sostituisce le decisioni sopra.
+
+- **Accesso alla beta.** Netlify Free Private permette la visita al solo Team Owner. Dopo il collaudo del titolare, approvare un ambiente o modalità di accesso gratuita e privata verificata prima degli inviti. Nessuna modifica alla visibilità o al piano.
