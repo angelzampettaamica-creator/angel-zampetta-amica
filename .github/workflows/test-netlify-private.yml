@@ -20,3 +20,18 @@ jobs:
             case "$status" in 401|403) ;; *) failed=1 ;; esac
           done
           test "$failed" -eq 0
+      - name: Controlla upgrade HTTP verso lo stesso host HTTPS
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -q --silent --show-error --max-time 15 --output /dev/null --dump-header headers.txt http://endearing-capybara-2a31b9.netlify.app/
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          import assert from 'node:assert/strict';
+          const headers = fs.readFileSync('headers.txt', 'utf8');
+          const status = Number(headers.match(/^HTTP\/\S+ (\d+)/im)?.[1]);
+          const location = headers.match(/^location:\s*(\S+)/im)?.[1];
+          console.log(JSON.stringify({ status, location }));
+          assert.ok([301, 302, 307, 308].includes(status));
+          assert.equal(location, 'https://endearing-capybara-2a31b9.netlify.app/');
+          JS
