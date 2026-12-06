@@ -313,3 +313,18 @@ Riepilogati blocchi, ordine di risoluzione e decisioni del fondatore. Nessun via
 - Il titolare ha aperto `/protetto.txt` in incognito sul dominio HTTPS del secondo progetto. Netlify ha mostrato «This site is private» e richiesto autenticazione. Il blocco anonimo su questo URL è verificato. Il controllo Edge richiede una richiesta nella sessione autorizzata e il riscontro di `403`, `x-angel-beta-probe: edge` e `Cache-Control: private, no-store`. Permalink e anteprime esistenti ancora da verificare. **6 blocchi aperti.**
 
 - Collaudo Edge ospitato superato sul secondo progetto Netlify. Il titolare ha osservato `403 Forbidden`, `X-Angel-Beta-Probe: edge` e `Cache-Control: private, no-store` per `/protetto.txt`. La risposta identifica il filtro Edge sul dominio principale. Restano da verificare i permalink e le Deploy Preview effettivamente esistenti. **6 blocchi aperti.**
+
+## Registro di chiusura dei sei blocchi
+
+Unità di conteggio: criterio con esito distinto. Un sottocollaudo locale supporta il criterio ospitato, che resta aperto se manca il riscontro richiesto. Per i blocchi organizzativi il conteggio comprende anche le decisioni già registrate. Nessuna modifica alle condizioni di sicurezza e privacy.
+
+| Blocco | Completate | Mancano | Evidenze completate | Chiusura ancora richiesta |
+|---|---:|---:|---|---|
+| 3 · Percorsi e isolamento | 6 | 3 | Profili e ricerca; prenotazione e accettazione; nomi e comuni; chat e notifiche; isolamento delle righe; foto caricate e visibili al proprietario | Recensione da UI; Solidale e pannello con ruoli dalla UI; diniego Storage HTTP sullo staging con il custode |
+| 4 · Titolare e assistenza | 2 | 4 | Bozze privacy; procedure, modelli e registro | Approvare titolare e incaricati; approvare recapito esterno; verifica giuridica e approvazione dei testi e della conservazione; prova fittizia dei canali |
+| 5 · Cancellazione e ripristino | 5 | 3 | Prenotazione attiva gestita; storico minimo isolato; token e Storage verificati in isolamento; flusso UI/API locale; ripristino integrato | Flusso ospitato completo con account fittizio; WebSocket già aperto; approvazione delle regole sulle eccezioni e sui dati condivisi |
+| 6 · Telefoni e capacità | 2 | 3 | Test mobile automatizzati; baseline delle risorse | Percorso essenziale su Android; percorso essenziale su iPhone; misura di quote e assistenza nella sessione |
+| 7 · Beta | 5 | 4 | Durata e numero approvati; guida e scheda segnalazioni pronte; accessi, scadenza, revoca e recupero isolati; secondo progetto Free con saldo riferito; Private ed Edge verificati sul dominio principale | Permalink e anteprime esistenti; accesso nominativo ospitato e revoca; nominativi, ruoli e perimetro locale; via libera agli inviti |
+| 8 · Decisione di lancio | 2 | 2 | Strategia progressiva; rollback collaudato | Riscontro con esiti dei blocchi dipendenti, responsabili e criteri di stop; decisione su versione, area e data |
+
+**Priorità al blocco 3.** I tre riscontri residui sono riuniti in una sola sessione con dati fittizi. Il CI automatizza le verifiche di recensioni e Solidale sulla Data API locale. Le relative prove ospitate restano aperte. Gli altri cinque blocchi non avanzano finché non emerge un nuovo esito. **6 blocchi aperti.**
