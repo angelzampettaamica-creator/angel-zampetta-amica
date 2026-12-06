@@ -46,3 +46,11 @@ Sono soglie operative da validare con il titolare e chi segue la revisione legal
 | Backup controllati direttamente | Rotazione massima proposta di 30 giorni. Registro di riapplicazione separato e disponibile fino alla scadenza dell’ultima copia rilevante. Confermare la durata di backup e log dei fornitori prima del lancio | Prevenire reintroduzioni limitando quante copie possono ancora contenere i dati |
 
 Il collaudo SQL su Angel Test Ripristino ha confermato che una prenotazione fittizia accettata impedisce la cancellazione diretta del proprietario, preserva la prenotazione del custode e lascia zero residui del test dopo rollback. La gestione applicativa della chiusura e degli estratti da conservare resta da implementare e approvare.
+
+## Collaudo integrato e recupero isolato
+
+Il titolare ha approvato provvisoriamente i tempi per i soli collaudi. La verifica giuridica precede qualsiasi applicazione definitiva.
+
+Il prototipo su Supabase effimero usa una lista di account in chiusura senza accesso diretto per i client, un controllo prima delle richieste Data API e una policy restrittiva su Storage. Il campione verifica un token emesso prima del blocco. Lo storico fittizio mantiene lo stato della prenotazione per la controparte, svuota la nota e stacca il riferimento all’account eliminato. Il campione non modifica lo schema e lo storico effettivi di Angel. Prima dell’integrazione verificare eventuali hook PostgREST già attivi, l’intero perimetro di RPC, Realtime, URL firmati e accesso ai file.
+
+Per il ripristino completo, acquisire separatamente dump del database e di Auth, inventario degli oggetti Storage con bucket, percorso, proprietario e hash, copie dei file e registro delle cancellazioni più recente del dump. Ripristinare su istanza isolata con accesso client e invio email sospesi. Riapplicare le cancellazioni prima di abilitare l’accesso. Ripristinare via Storage API solo gli oggetti ammessi e verificare SHA-256, proprietà e policy per ogni file fittizio. Verificare che l’utente di controllo possa accedere e scaricare il file previsto, che l’account cancellato e le sue sessioni siano assenti, che i vecchi token e URL non diano accesso e che la controparte veda solo lo storico minimo. Un dump del database da solo non ripristina i file Storage.
