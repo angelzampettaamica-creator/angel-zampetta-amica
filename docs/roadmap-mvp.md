@@ -21,3 +21,6 @@ Installazione PWA avanzata, rifiniture offline, icone e schermate di avvio aggiu
 Raggruppare in una sola sessione i riscontri autenticati e mobile indispensabili. Prima delle prove predisporre identità fittizie, foto sintetica e recapito autorizzato. Registrare versione, esito ed eventuale impedimento. Non ripetere login, ricerca, accettazione, rollback HTTPS o altri collaudi già superati salvo regressione concreta.
 
 Il contatore storico resta separato dalle priorità: i sei blocchi aperti sono 3, 4, 5, 6, 7 e 8 finché i relativi criteri di chiusura risultano verificati. La beta e il lancio pubblico hanno autorizzazioni distinte.
+
+
+Il ripristino integrato è superato ([CI](https://github.com/angelzampettaamica-creator/angel-zampetta-amica/actions/runs/47698920497)). Netlify Free Private consente la visita al solo Team Owner secondo la documentazione Netlify. Il deploy corrente serve per il collaudo del titolare. Per una beta autonoma con più persone serve una soluzione di accesso gratuito e privato verificata prima degli inviti. [Visibilità Netlify](https://docs.netlify.com/manage/security/secure-access-to-sites/project-visibility/).
