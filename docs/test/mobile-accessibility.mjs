@@ -8,7 +8,7 @@ const require = createRequire(import.meta.url);
 const origin = 'http://127.0.0.1:8765';
 const files = ["index.html","area-personale.html","accesso.html","registrazione.html","recupera-password.html","nuova-password.html","profilo-custode.html","i-miei-animali.html","le-mie-prenotazioni.html","i-miei-messaggi.html","messaggi.html","notifiche.html","amministrazione.html","solidale.html","assistenza.html","offline.html","cerca-custodi.html","privacy.html","condizioni.html","community.html","richiedi-prenotazione.html","segnala.html"];
 const redirects = { 'admin-demo.html': '/index.html', 'admin.html': '/amministrazione.html#segnalazioniProfili' };
-const tracked = execFileSync('git', ['ls-files', '*.html'], { encoding: 'utf8' }).trim().split('\n').sort();
+const tracked = execFileSync('git', ['ls-files', ':(top,glob)*.html'], { encoding: 'utf8' }).trim().split('\n').sort();
 assert.deepEqual([...files, ...Object.keys(redirects)].sort(), tracked);
 for (const file of files) {
   const scriptTags = html => (html.match(/<script\b[^>]*>[\s\S]*?<\/script>/gi) ?? []).filter(tag => !tag.includes('src="pwa.js?'));
