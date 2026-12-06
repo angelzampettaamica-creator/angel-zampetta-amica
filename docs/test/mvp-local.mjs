@@ -41,10 +41,13 @@ const completed = randomUUID();
 const pending = randomUUID();
 sql(`
   INSERT INTO public.amministratori (utente_id, ruolo) VALUES ('${moderator.id}', 'moderatore');
+  BEGIN;
   SELECT set_config('request.jwt.claim.sub', '${owner.id}', true);
+  SELECT set_config('request.jwt.claims', json_build_object('sub', '${owner.id}')::text, true);
   INSERT INTO public.prenotazioni (id, proprietario_id, custode_id, data_inizio, data_fine, servizio, stato)
   VALUES ('${completed}', '${owner.id}', '${other.id}', current_date - 4, current_date - 3, 'custodia', 'completata'),
          ('${pending}', '${owner.id}', '${other.id}', current_date + 3, current_date + 4, 'custodia', 'in_attesa');
+  COMMIT;
 `);
 const review = { prenotazione_id: completed, proprietario_id: owner.id, custode_id: other.id, voto: 5, commento: 'Collaudo fittizio' };
 assert.ok((await closing.account.from('recensioni').insert(review)).error, 'scrittura recensione da estraneo');
