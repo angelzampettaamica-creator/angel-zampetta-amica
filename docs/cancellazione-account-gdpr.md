@@ -31,3 +31,18 @@
 Angel Test Ripristino, due identità sintetiche e un messaggio fittizio in transazione. Confermato blocco FK della cancellazione diretta; puliti i collegamenti del solo caso di prova, rimosso l’utente bersaglio, secondo utente preservato, ripetizione senza effetti. Rollback finale con zero account, profili e messaggi del test. Il test dimostra l’ordine SQL su questo campione. Restano da collaudare la procedura applicativa, casi con prenotazioni e segnalazioni, API Storage, token già emessi, link firmati, conservazione limitata e ripristino dei backup. Nessun account reale coinvolto.
 
 Fonti: [GDPR, artt. 5, 6, 12, 17, 19 e 32 e considerando 26](https://eur-lex.europa.eu/legal-content/IT/TXT/?uri=CELEX%3A32016R0679) · [Supabase, gestione utenti](https://supabase.com/docs/guides/auth/managing-user-data) · [Supabase, proprietà degli oggetti Storage](https://supabase.com/docs/guides/storage/security/ownership).
+
+## Tempi proposti per l’approvazione prima del lancio
+
+Sono soglie operative da validare con il titolare e chi segue la revisione legale. Verificare anche la fattibilità e i termini effettivi dei fornitori.
+
+| Dati | Proposta | Motivo |
+|---|---|---|
+| Profilo, foto, preferenze, ruoli e altri dati operativi superflui | Avviare la rimozione appena verificata la richiesta. Obiettivo interno entro 7 giorni dalla verifica, rispettando comunque i termini dell’art. 12 e il requisito di agire senza ingiustificato ritardo | Ridurre la finestra di esposizione e avere margine per i controlli |
+| Prenotazioni attive | Sospendere la rimozione delle sole informazioni indispensabili fino a chiusura o annullamento della prenotazione. Riesame entro 30 giorni e poi ogni 30 giorni fino alla risoluzione. Valutare singolarmente base giuridica ed eccezione applicabile | Evitare di interrompere una custodia o privare l’altra parte delle informazioni necessarie, senza trattenere i dati estranei |
+| Prove per contestazioni o obblighi specifici | Conservare il minimo per la durata dell’obbligo o della necessità probatoria documentata. Riesame ogni 90 giorni; rimozione entro 30 giorni dalla cessazione della necessità, salvo diversa scadenza applicabile | Evitare un termine indistinto e fissare un controllo periodico su ogni eccezione |
+| Log di sicurezza ordinari | 30 giorni, con estratto ristretto solo per un incidente o obbligo documentato | Consentire diagnosi e indagini recenti con esposizione limitata |
+| Registro minimo delle richieste | 12 mesi dalla chiusura, con separazione o eliminazione dei riferimenti identificativi appena possibile e riesame prima di ogni proroga | Documentare l’esito e gestire contestazioni recenti; mantenere il riferimento tecnico per il ripristino solo per la vita delle copie interessate |
+| Backup controllati direttamente | Rotazione massima proposta di 30 giorni. Registro di riapplicazione separato e disponibile fino alla scadenza dell’ultima copia rilevante. Confermare la durata di backup e log dei fornitori prima del lancio | Prevenire reintroduzioni limitando quante copie possono ancora contenere i dati |
+
+Il collaudo SQL su Angel Test Ripristino ha confermato che una prenotazione fittizia accettata impedisce la cancellazione diretta del proprietario, preserva la prenotazione del custode e lascia zero residui del test dopo rollback. La gestione applicativa della chiusura e degli estratti da conservare resta da implementare e approvare.
