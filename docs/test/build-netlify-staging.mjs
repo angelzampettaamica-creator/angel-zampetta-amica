@@ -10,10 +10,10 @@ assert.match(publishable, /^sb_publishable_[a-zA-Z0-9_-]+$/, 'Serve la chiave pu
 const target = 'dist-angel-staging';
 await fs.mkdir(target);
 const files = execFileSync('git',['ls-files','-z'],{encoding:'utf8'}).split('\0')
-  .filter(name => /^[a-z0-9._-]+\.(?:html|css|js|webmanifest|png|jpe?g|webp|svg|ico)$/i.test(name));
+  .filter(name => /^[a-z0-9._-]+\.(?:html|css|js|webmanifest|json|png|jpe?g|webp|svg|ico)$/i.test(name));
 for (const name of files) {
   const output = path.join(target,name);
-  if (!/\.(?:html|js|webmanifest)$/i.test(name)) {
+  if (!/\.(?:html|js|webmanifest|json)$/i.test(name)) {
     await fs.copyFile(name,output);
     continue;
   }
