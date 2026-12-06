@@ -6,6 +6,12 @@ on:
       - '.github/workflows/test-mvp-local.yml'
       - 'docs/test/mvp-local.mjs'
       - 'docs/test/angel-test-schema.sql'
+      - '*.html'
+      - '*.js'
+      - '*.css'
+      - '*.webmanifest'
+      - 'comuni-italiani.json'
+      - 'docs/sql/**'
 permissions:
   contents: read
 jobs:
