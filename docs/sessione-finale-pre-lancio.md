@@ -30,3 +30,13 @@ Rilevazione iniziale dello staging: 15.275.699 byte database; zero oggetti e byt
 3. Con un account fittizio dedicato inviare la richiesta di chiusura dall’Area personale, conservare il riferimento, poi far eseguire all’operatore la procedura del caso semplice e verificare esito e accesso residuo. Provare il recapito per chi non accede quando approvato. Il restore integrato è già superato.
 
 La decisione sull’accesso gratuito e privato per più partecipanti resta separata dalla sessione del titolare. Nessun invito durante il collaudo.
+
+## Checklist definitiva MVP per il via libera alla beta privata
+
+Questa checklist sostituisce le liste di prove manuali precedenti ai fini della beta. Usare soltanto dati fittizi fino al via libera. Nessuna ripetizione del ripristino, del rollback Netlify e dei percorsi di prenotazione, chat e notifiche già confermati.
+
+- [ ] **Un’unica sessione sul sito ospitato.** Verificare un percorso essenziale e leggibilità su Android e iPhone già disponibili. Con un account fittizio dedicato inviare la richiesta di chiusura dall’Area personale e comunicare solo il riferimento all’operatore. L’operatore verifica ricezione, chiusura del caso semplice e accesso residuo. Se le foto restano abilitate, confermare una sola volta il diniego API sullo staging con il ruolo custode, senza comunicare token o URL firmati.
+- [ ] **Titolare e assistenza.** Confermare titolare, recapiti raggiungibili anche da chi è fuori dall’account e responsabile per assistenza e privacy. Provare il recapito approvato con un caso fittizio. Far verificare e approvare testi, tempi di conservazione e trattamento dei dati condivisi prima di utenti reali.
+- [ ] **Accesso e autorizzazione del gruppo.** Netlify Free Private resta riservato al Team Owner. Prima di invitare utenti, verificare un accesso privato gratuito per il gruppo con permessi limitati, decidere partecipanti, ruoli e perimetro del pilota, quindi dare via libera esplicito agli inviti. Nessuna apertura pubblica.
+
+Il controllo automatico locale resta attivo sul ramo di prova per modifiche ai file del frontend, al collaudo e al SQL. Quando cambia lo schema di prova, aggiornare la copia strutturale usata dai test. Il collaudo avvia solo istanze effimere con dati fittizi.
