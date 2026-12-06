@@ -1,0 +1,101 @@
+name: Cancellazione account locale
+on:
+  push:
+    branches: ['test/supabase-js-2.119.2']
+    paths: ['.github/workflows/test-account-erasure.yml']
+permissions:
+  contents: read
+jobs:
+  services:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - name: Collaudo Auth e Storage su Supabase effimero con Mailpit
+        shell: bash
+        run: |
+          set -euo pipefail
+          git clone --quiet --single-branch --branch test/supabase-js-2.119.2 https://github.com/angelzampettaamica-creator/angel-zampetta-amica.git checkout
+          cd checkout
+          git checkout --quiet "$GITHUB_SHA"
+          npm install --no-audit --no-fund --no-save supabase@3.5.0 @supabase/supabase-js@2.119.2
+          mkdir -p supabase/migrations
+          cat > supabase/config.toml <<'TOML'
+          project_id = "angel-beta-ci"
+          [api]
+          enabled = true
+          port = 54321
+          [db]
+          port = 54322
+          major_version = 17
+          [local_smtp]
+          enabled = true
+          port = 54324
+          [storage]
+          enabled = true
+          file_size_limit = "5MiB"
+          [auth]
+          enabled = true
+          site_url = "http://127.0.0.1:3000"
+          additional_redirect_urls = ["http://127.0.0.1:3000/accesso", "http://127.0.0.1:3000/nuova-password"]
+          [auth.email]
+          enable_signup = true
+          enable_confirmations = true
+          max_frequency = "1s"
+          TOML
+          cat > supabase/migrations/20261205000000_beta_fixture.sql <<'SQL'
+          CREATE POLICY beta_insert ON storage.objects FOR INSERT TO authenticated WITH CHECK (bucket_id = 'beta-foto' AND (storage.foldername(name))[1] = (SELECT auth.uid())::text);
+          CREATE POLICY beta_select ON storage.objects FOR SELECT TO authenticated USING (bucket_id = 'beta-foto' AND (storage.foldername(name))[1] = (SELECT auth.uid())::text);
+          CREATE POLICY beta_delete ON storage.objects FOR DELETE TO authenticated USING (bucket_id = 'beta-foto' AND (storage.foldername(name))[1] = (SELECT auth.uid())::text);
+          SQL
+          trap './node_modules/.bin/supabase stop --no-backup >/dev/null 2>&1 || true; rm -f .beta-local.json' EXIT
+          ./node_modules/.bin/supabase start -x studio,postgres-meta,edge-runtime,logflare,vector,supavisor,realtime,imgproxy >/tmp/angel-beta-start.log 2>&1 || { tail -n 25 /tmp/angel-beta-start.log | grep -Ei 'error|failed|unhealthy|invalid' | sed -E 's#https?://[^ ]+#(URL omesso)#g' || true; exit 1; }
+          umask 077
+          ./node_modules/.bin/supabase status -o json >.beta-local.json
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import { readFile } from 'node:fs/promises';
+          import { randomUUID } from 'node:crypto';
+          import { createClient } from '@supabase/supabase-js';
+          const config = JSON.parse(await readFile('.beta-local.json', 'utf8'));
+          const api = 'http://127.0.0.1:54321';
+          assert.equal(config.API_URL, api);
+          function client(key) {
+            assert.ok(key);
+            return createClient(api, key, {auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
+          }
+          const publicKey = config.PUBLISHABLE_KEY || config.ANON_KEY;
+          const admin = client(config.SECRET_KEY || config.SERVICE_ROLE_KEY);
+          function ok(result, label) {
+            assert.equal(result.error, null, label);
+            return result.data;
+          }
+          const email = 'angel-erasure-' + randomUUID() + '@example.invalid';
+          const password = randomUUID() + 'Aa1!';
+          const {user} = ok(await admin.auth.admin.createUser({email,password,email_confirm:true}),'account fittizio');
+          const login = client(publicKey);
+          const {session} = ok(await login.auth.signInWithPassword({email,password}),'sessione fittizia');
+          const other = client(publicKey);
+          const secondary = ok(await other.auth.signInWithPassword({email,password}),'seconda sessione').session;
+          const bucket = 'beta-foto';
+          ok(await admin.storage.createBucket(bucket,{public:false}),'bucket privato');
+          const path = user.id+'/fixture.png';
+          const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAusB9Y9om14AAAAASUVORK5CYII=', 'base64');
+          ok(await login.storage.from(bucket).upload(path,png,{contentType:'image/png'}),'foto fittizia');
+          const link = new URL(ok(await login.storage.from(bucket).createSignedUrl(path,300),'URL firmato').signedUrl);
+          assert.equal(link.origin,api);
+          assert.equal((await fetch(link,{cache:'no-store'})).status,200);
+          ok(await login.auth.signOut({scope:'global'}),'revoca globale');
+          for (const token of [session.refresh_token,secondary.refresh_token]) {
+            assert.ok((await client(publicKey).auth.refreshSession({refresh_token:token})).error,'refresh revocato');
+          }
+          ok(await admin.storage.from(bucket).remove([path]),'rimozione foto API');
+          assert.equal(ok(await admin.storage.from(bucket).list(user.id),'inventario dopo rimozione').length,0);
+          const fileStatus = (await fetch(link,{cache:'no-store'})).status;
+          assert.ok([400,404,410].includes(fileStatus),'vecchio URL firmato senza foto');
+          ok(await admin.auth.admin.deleteUser(user.id),'rimozione account Auth');
+          assert.ok((await admin.auth.admin.getUserById(user.id)).error,'account assente');
+          assert.ok((await client(publicKey).auth.signInWithPassword({email,password})).error,'nuovo login negato');
+          console.log('PASS revoca globale: due refresh token respinti');
+          console.log('PASS foto rimossa via API: inventario vuoto e URL precedente risponde '+fileStatus);
+          console.log('PASS account assente e login negato');
+          JS
