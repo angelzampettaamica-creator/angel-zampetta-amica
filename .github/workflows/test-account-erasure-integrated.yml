@@ -1,0 +1,129 @@
+name: Blocco token e storico cancellazione
+on:
+  push:
+    branches: ['test/supabase-js-2.119.2']
+    paths: ['.github/workflows/test-account-erasure-integrated.yml']
+permissions:
+  contents: read
+jobs:
+  services:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - name: Collaudo Auth e Storage su Supabase effimero con Mailpit
+        shell: bash
+        run: |
+          set -euo pipefail
+          git clone --quiet --single-branch --branch test/supabase-js-2.119.2 https://github.com/angelzampettaamica-creator/angel-zampetta-amica.git checkout
+          cd checkout
+          git checkout --quiet "$GITHUB_SHA"
+          npm install --no-audit --no-fund --no-save supabase@3.5.0 @supabase/supabase-js@2.119.2
+          mkdir -p supabase/migrations
+          cat > supabase/config.toml <<'TOML'
+          project_id = "angel-beta-ci"
+          [api]
+          enabled = true
+          port = 54321
+          [db]
+          port = 54322
+          major_version = 17
+          [local_smtp]
+          enabled = true
+          port = 54324
+          [storage]
+          enabled = true
+          file_size_limit = "5MiB"
+          [auth]
+          enabled = true
+          site_url = "http://127.0.0.1:3000"
+          additional_redirect_urls = ["http://127.0.0.1:3000/accesso", "http://127.0.0.1:3000/nuova-password"]
+          [auth.email]
+          enable_signup = true
+          enable_confirmations = true
+          max_frequency = "1s"
+          TOML
+          cat > supabase/migrations/20261205000000_beta_fixture.sql <<'SQL'
+          CREATE POLICY beta_insert ON storage.objects FOR INSERT TO authenticated WITH CHECK (bucket_id = 'beta-foto' AND (storage.foldername(name))[1] = (SELECT auth.uid())::text);
+          CREATE POLICY beta_select ON storage.objects FOR SELECT TO authenticated USING (bucket_id = 'beta-foto' AND (storage.foldername(name))[1] = (SELECT auth.uid())::text);
+          CREATE POLICY beta_delete ON storage.objects FOR DELETE TO authenticated USING (bucket_id = 'beta-foto' AND (storage.foldername(name))[1] = (SELECT auth.uid())::text);
+          CREATE TABLE private_erasure_test (id uuid PRIMARY KEY);
+          REVOKE ALL ON private_erasure_test FROM anon, authenticated;
+          CREATE FUNCTION public.erasure_fixture_blocked() RETURNS boolean
+          LANGUAGE sql STABLE SECURITY DEFINER SET search_path=''
+          AS $ SELECT EXISTS (SELECT FROM public.private_erasure_test WHERE id=auth.uid()) $;
+          REVOKE ALL ON FUNCTION public.erasure_fixture_blocked() FROM PUBLIC;
+          GRANT EXECUTE ON FUNCTION public.erasure_fixture_blocked() TO authenticated;
+          CREATE POLICY fixture_storage_block ON storage.objects AS RESTRICTIVE FOR ALL TO authenticated
+            USING (NOT public.erasure_fixture_blocked()) WITH CHECK (NOT public.erasure_fixture_blocked());
+          CREATE FUNCTION public.erasure_fixture_pre_request() RETURNS void
+          LANGUAGE plpgsql SET search_path='' AS $
+          BEGIN
+            IF current_user='authenticated' AND public.erasure_fixture_blocked() THEN
+              RAISE insufficient_privilege USING MESSAGE='Account in chiusura';
+            END IF;
+          END $;
+          ALTER ROLE authenticator SET pgrst.db_pre_request='public.erasure_fixture_pre_request';
+          CREATE TABLE public.erasure_fixture_history (
+            id integer PRIMARY KEY,
+            subject_id uuid REFERENCES auth.users(id) ON DELETE SET NULL,
+            other_id uuid NOT NULL REFERENCES auth.users(id),
+            state text NOT NULL,
+            personal_note text
+          );
+          ALTER TABLE public.erasure_fixture_history ENABLE ROW LEVEL SECURITY;
+          GRANT SELECT ON public.erasure_fixture_history TO authenticated;
+          CREATE POLICY fixture_history_read ON public.erasure_fixture_history FOR SELECT TO authenticated
+            USING (auth.uid() IN (subject_id,other_id));
+          SQL
+          trap './node_modules/.bin/supabase stop --no-backup >/dev/null 2>&1 || true; rm -f .beta-local.json' EXIT
+          ./node_modules/.bin/supabase start -x studio,postgres-meta,edge-runtime,logflare,vector,supavisor,realtime,imgproxy >/tmp/angel-beta-start.log 2>&1 || { tail -n 25 /tmp/angel-beta-start.log | grep -Ei 'error|failed|unhealthy|invalid' | sed -E 's#https?://[^ ]+#(URL omesso)#g' || true; exit 1; }
+          umask 077
+          ./node_modules/.bin/supabase status -o json >.beta-local.json
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import { readFile } from 'node:fs/promises';
+          import { randomUUID } from 'node:crypto';
+          import { createClient } from '@supabase/supabase-js';
+          const config=JSON.parse(await readFile('.beta-local.json','utf8'));
+          const api='http://127.0.0.1:54321';
+          assert.equal(config.API_URL,api);
+          const opts={auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}};
+          const key=config.PUBLISHABLE_KEY || config.ANON_KEY;
+          const admin=createClient(api,config.SECRET_KEY || config.SERVICE_ROLE_KEY,opts);
+          function ok(result) {
+            assert.equal(result.error,null);
+            return result.data;
+          }
+          async function fixture() {
+            const email=randomUUID()+'@example.invalid';
+            const password=randomUUID()+'Aa1!';
+            const {user}=ok(await admin.auth.admin.createUser({email,password,email_confirm:true}));
+            const client=createClient(api,key,opts);
+            const {session}=ok(await client.auth.signInWithPassword({email,password}));
+            return {id:user.id,client,token:session.access_token};
+          }
+          const target=await fixture();
+          const counterpart=await fixture();
+          const stranger=await fixture();
+          const table='erasure_fixture_history';
+          ok(await admin.from(table).insert({id:1,subject_id:target.id,other_id:counterpart.id,state:'completata',personal_note:'dato fittizio da rimuovere'}));
+          assert.equal(ok(await target.client.from(table).select('id')).length,1);
+          const bucket='beta-foto';
+          ok(await admin.storage.createBucket(bucket,{public:false}));
+          const path=target.id+'/fixture.png';
+          const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAusB9Y9om14AAAAASUVORK5CYII=','base64');
+          ok(await target.client.storage.from(bucket).upload(path,png,{contentType:'image/png'}));
+          ok(await target.client.storage.from(bucket).download(path));
+          ok(await admin.from('private_erasure_test').insert({id:target.id}));
+          const response=await fetch(api+'/rest/v1/'+table+'?select=id',{headers:{apikey:key,Authorization:'Bearer '+target.token}});
+          assert.equal(response.status,403);
+          assert.equal((await response.json()).code,'42501');
+          assert.ok((await target.client.storage.from(bucket).download(path)).error);
+          assert.ok((await target.client.storage.from(bucket).createSignedUrl(path,60)).error);
+          ok(await admin.from(table).update({personal_note:null}).eq('id',1));
+          ok(await admin.storage.from(bucket).remove([path]));
+          ok(await admin.auth.admin.deleteUser(target.id));
+          assert.deepEqual(ok(await counterpart.client.from(table).select()),[{id:1,subject_id:null,other_id:counterpart.id,state:'completata',personal_note:null}]);
+          assert.equal(ok(await stranger.client.from(table).select()).length,0);
+          console.log('PASS token già emesso bloccato su Data API e Storage; storico minimo leggibile solo dalla controparte');
+          JS
