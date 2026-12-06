@@ -18,3 +18,7 @@ Con Netlify Free in modalità Private, il controllo Netlify ammette il solo Team
 Preferire Netlify Free esistente se la verifica conferma configurazione, accessi e budget. I crediti Free sono limitati e senza ricarica automatica. Se l’accesso esterno non è fattibile senza spese o senza esporre contenuti, usare sessione guidata sull’hosting corrente. Cloudflare resta un’alternativa, senza avviare onboarding.
 
 [Visibilità Netlify](https://docs.netlify.com/manage/security/secure-access-to-sites/project-visibility/) · [Dichiarazioni Edge](https://docs.netlify.com/build/edge-functions/declarations/) · [Limiti del piano](https://docs.netlify.com/manage/accounts-and-billing/billing/billing-for-credit-based-plans/credit-based-pricing-plans/) · [Auth Hooks Supabase](https://supabase.com/docs/guides/auth/auth-hooks) · [Piano beta](beta-privata-10-giorni.md)
+
+## Implementazione sul ramo di prova
+
+Il workflow dedicato avvia una pila Supabase locale con lo schema Angel. La migrazione di collaudo aggiunge ammissioni per UUID, date di validità e revoca. Applica la barriera a Data API, Storage e lettura delle notifiche. I file Edge e ingresso sono in `docs/test` e richiedono un progetto Netlify separato per un futuro collaudo ospitato. Il recupero amministrativo genera un link individuale senza invio di email. Il canale di consegna ai partecipanti resta da autorizzare. Il saldo reale si controlla in Netlify Team → Usage & billing. Il controllo completo sui domini e permalink Netlify e su connessioni Realtime già aperte resta da eseguire.

@@ -1,3 +1,5 @@
+import { betaEntry } from './beta-entry.mjs';
+
 const tokenFormat = /^[\w-]+\.[\w-]+\.[\w-]+$/;
 const cookieName = '__Host-angel-beta';
 
@@ -5,7 +7,7 @@ function reply(status, message = null, headers = {}) {
   return new Response(message, { status, headers: { 'cache-control': 'private, no-store', ...headers } });
 }
 
-export function betaGate({ url, key, origin, requestSupabase = fetch }) {
+export function betaGate({ url, key, origin, storageKey, requestSupabase = fetch }) {
   async function allowed(token) {
     if (!tokenFormat.test(token)) return false;
     try {
@@ -25,6 +27,9 @@ export function betaGate({ url, key, origin, requestSupabase = fetch }) {
   return async (request, next) => {
     const target = new URL(request.url);
     if (target.origin !== origin) return reply(403, 'Accesso riservato');
+    if (target.pathname === '/__beta/ingresso' && request.method === 'GET') {
+      return betaEntry({ url, key, storageKey: storageKey ?? 'sb-' + new URL(url).hostname.split('.')[0] + '-auth-token' });
+    }
     if (target.pathname === '/__beta/session') {
       if (request.headers.get('origin') !== origin) return reply(403, 'Accesso riservato');
       const attributes = '; Secure; HttpOnly; SameSite=Lax; Path=/; Max-Age=';
@@ -36,6 +41,7 @@ export function betaGate({ url, key, origin, requestSupabase = fetch }) {
       if (!await allowed(token)) return reply(403, 'Accesso riservato');
       return reply(204, null, { 'set-cookie': cookieName + '=' + token + attributes + '3600' });
     }
+    if (target.pathname === '/service-worker.js' || target.pathname === '/sw.js') return reply(404);
     const cookie = (request.headers.get('cookie') ?? '').split(';').map(value => value.trim())
       .find(value => value.startsWith(cookieName + '='));
     if (!await allowed(cookie?.slice(cookieName.length + 1) ?? '')) return reply(403, 'Accesso riservato');

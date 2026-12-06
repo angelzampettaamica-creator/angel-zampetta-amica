@@ -50,6 +50,10 @@ const probe = apiClient => apiClient.rpc('angel_beta_allowed');
 const origin = 'https://beta.example.invalid';
 const edge = betaGate({ url: api, key: publishable, origin });
 const url = origin + '/__beta/session';
+const entry = await edge(new Request(origin + '/__beta/ingresso'), () => assert.fail('L’ingresso deve essere autonomo'));
+assert.equal(entry.status, 200);
+assert.match(await entry.text(), /Accesso beta Angel/);
+assert.match(entry.headers.get('content-security-policy'), /frame-ancestors 'none'/);
 const next = () => new Response('fixture', { headers: { 'cache-control': 'public' } });
 async function openSession(user, from = origin) {
   return edge(new Request(url, { method: 'POST', headers: {
@@ -74,12 +78,13 @@ assert.equal(session.status, 204);
 const header = session.headers.get('set-cookie');
 assert.match(header, /Secure; HttpOnly; SameSite=Lax/);
 const cookie = header.split(';')[0];
-for (const path of ['/', '/index.html', '/service-worker.js', '/foto.png']) {
+for (const path of ['/', '/index.html', '/foto.png']) {
   assert.equal((await edge(new Request(origin + path), next)).status, 403);
   const response = await edge(new Request(origin + path, { headers: { cookie } }), next);
   assert.equal(await response.text(), 'fixture');
   assert.equal(response.headers.get('cache-control'), 'private, no-store');
 }
+assert.equal((await edge(new Request(origin + '/service-worker.js', { headers: { cookie } }), next)).status, 404);
 const unavailable = betaGate({ url: api, key: publishable, origin, requestSupabase: async () => { throw new Error('offline'); } });
 assert.equal((await unavailable(new Request(origin, { headers: { cookie } }), next)).status, 403);
 
@@ -102,7 +107,7 @@ assert.ok((await client().auth.signInWithPassword({ email: revoked.email, passwo
 assert.ok((await client().auth.refreshSession({ refresh_token: revoked.session.refresh_token })).error);
 
 const recovery = ok(await admin.auth.admin.generateLink({
-  type: 'recovery', email: active.email, options: { redirectTo: site + '/nuova-password' },
+  type: 'recovery', email: active.email, options: { redirectTo: site + '/__beta/ingresso' },
 }), 'generazione link amministrativo senza invio');
 const link = new URL(recovery.properties.action_link);
 assert.equal(link.origin, api);
@@ -111,7 +116,7 @@ const verified = await fetch(link, { redirect: 'manual' });
 assert.ok([302, 303, 307].includes(verified.status));
 const target = new URL(verified.headers.get('location'));
 assert.equal(target.origin, site);
-assert.equal(target.pathname, '/nuova-password');
+assert.equal(target.pathname, '/__beta/ingresso');
 const tokens = new URLSearchParams(target.hash.slice(1));
 assert.ok(tokens.get('access_token') && tokens.get('refresh_token'));
 const reset = client();

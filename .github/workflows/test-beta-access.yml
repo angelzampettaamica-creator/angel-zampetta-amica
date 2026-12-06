@@ -6,6 +6,7 @@ on:
       - '.github/workflows/test-beta-access.yml'
       - 'docs/test/beta-access*'
       - 'docs/test/beta-edge.mjs'
+      - 'docs/test/beta-entry.mjs'
       - 'docs/test/angel-test-schema.sql'
 permissions:
   contents: read
@@ -21,7 +22,7 @@ jobs:
           git clone --quiet --single-branch --branch test/supabase-js-2.119.2 https://github.com/angelzampettaamica-creator/angel-zampetta-amica.git checkout
           cd checkout
           git checkout --quiet "$GITHUB_SHA"
-          npm install --no-audit --no-fund --no-save supabase@3.5.0 @supabase/supabase-js@2.119.2
+          npm install --no-audit --no-fund --no-save supabase@3.5.0 @supabase/supabase-js@2.119.2 playwright@1.57.0
           mkdir -p supabase/migrations
           cat > supabase/config.toml <<'TOML'
           project_id = "angel-beta-ci"
@@ -41,9 +42,9 @@ jobs:
           enabled = true
           enable_signup = false
           site_url = "http://127.0.0.1:3000"
-          additional_redirect_urls = ["http://127.0.0.1:3000/accesso", "http://127.0.0.1:3000/nuova-password"]
+          additional_redirect_urls = ["http://127.0.0.1:3000/accesso", "http://127.0.0.1:3000/__beta/ingresso"]
           [auth.email]
-          enable_signup = false
+          enabled = true
           enable_confirmations = true
           max_frequency = "1s"
           TOML
@@ -55,3 +56,5 @@ jobs:
           docker exec -i supabase_db_angel-beta-ci psql -X -1 -q -U postgres -d postgres -v ON_ERROR_STOP=1 < docs/test/angel-test-schema.sql
           docker exec -i supabase_db_angel-beta-ci psql -X -1 -q -U postgres -d postgres -v ON_ERROR_STOP=1 < docs/test/beta-access.sql
           node docs/test/beta-access-test.mjs
+          ./node_modules/.bin/playwright install --with-deps chromium
+          node docs/test/beta-access-browser.mjs
