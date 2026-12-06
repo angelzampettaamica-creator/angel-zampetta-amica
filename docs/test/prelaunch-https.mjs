@@ -3,7 +3,8 @@ import { randomUUID, createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { createServer } from 'node:https';
 import { request as upstream } from 'node:http';
-import { execFileSync } from 'node:child_process';
+import { execFile, execFileSync } from 'node:child_process';
+import { promisify } from 'node:util';
 import { chromium } from 'playwright';
 
 const host = '127.0.0.1';
@@ -77,7 +78,7 @@ async function mailCallback(email,type,pageName) {
 
 let browser;
 try {
-  const status = execFileSync('curl',['--silent','--show-error','--fail','--cacert','.beta-cert.pem','--output','/dev/null','--write-out','%{http_code}',origin+'/accesso.html'],{encoding:'utf8'});
+  const { stdout: status } = await promisify(execFile)('curl',['--max-time','10','--silent','--show-error','--fail','--cacert','.beta-cert.pem','--output','/dev/null','--write-out','%{http_code}',origin+'/accesso.html'],{encoding:'utf8'});
   assert.equal(status,'200');
   browser = await chromium.launch();
   const context = await browser.newContext({ignoreHTTPSErrors:true,serviceWorkers:'block'});
