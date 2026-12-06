@@ -328,3 +328,5 @@ Unità di conteggio: criterio con esito distinto. Un sottocollaudo locale suppor
 | 8 · Decisione di lancio | 2 | 2 | Strategia progressiva; rollback collaudato | Riscontro con esiti dei blocchi dipendenti, responsabili e criteri di stop; decisione su versione, area e data |
 
 **Priorità al blocco 3.** I tre riscontri residui sono riuniti in una sola sessione con dati fittizi. Il CI automatizza le verifiche di recensioni e Solidale sulla Data API locale. Le relative prove ospitate restano aperte. Gli altri cinque blocchi non avanzano finché non emerge un nuovo esito. **6 blocchi aperti.**
+
+[CI del blocco 3 superato](https://github.com/angelzampettaamica-creator/angel-zampetta-amica/actions/runs/47709870247). Su Supabase effimero con schema Angel: recensione del proprietario solo dopo custodia conclusa, visibilità al custode e diniego all’estraneo. Solidale: utente ordinario non approva, moderatore pubblica e non può leggere i collaboratori riservati al fondatore. Questi esiti non chiudono i tre riscontri sullo staging.
