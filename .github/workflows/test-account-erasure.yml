@@ -99,3 +99,43 @@ jobs:
           console.log('PASS foto rimossa via API: inventario vuoto e URL precedente risponde '+fileStatus);
           console.log('PASS account assente e login negato');
           JS
+
+          db=supabase_db_angel-beta-ci
+          docker exec -i "$db" psql -X -U postgres -d postgres -v ON_ERROR_STOP=1 <<'SQL'
+          CREATE SCHEMA erasure_fixture;
+          CREATE TABLE erasure_fixture.accounts (id integer primary key, label text not null);
+          CREATE TABLE erasure_fixture.erasure_log (id integer primary key);
+          INSERT INTO erasure_fixture.accounts VALUES (1,'bersaglio fittizio'), (2,'controllo fittizio');
+          SQL
+          docker exec "$db" pg_dump -U postgres -d postgres --table=erasure_fixture.accounts > /tmp/angel-accounts-fixture.sql
+          docker exec -i "$db" psql -X -U postgres -d postgres -v ON_ERROR_STOP=1 <<'SQL'
+          BEGIN;
+          INSERT INTO erasure_fixture.erasure_log VALUES (1);
+          DELETE FROM erasure_fixture.accounts WHERE id=1;
+          COMMIT;
+          SQL
+          docker exec "$db" pg_dump -U postgres -d postgres --data-only --table=erasure_fixture.erasure_log > /tmp/angel-erasure-fixture.sql
+          docker exec "$db" createdb -U postgres erasure_restore
+          docker exec -i "$db" psql -X -U postgres -d erasure_restore -v ON_ERROR_STOP=1 <<'SQL'
+          CREATE SCHEMA erasure_fixture;
+          CREATE TABLE erasure_fixture.erasure_log (id integer primary key);
+          SQL
+          docker exec -i "$db" psql -X -U postgres -d erasure_restore -v ON_ERROR_STOP=1 < /tmp/angel-accounts-fixture.sql
+          docker exec -i "$db" psql -X -U postgres -d erasure_restore -v ON_ERROR_STOP=1 < /tmp/angel-erasure-fixture.sql
+          docker exec -i "$db" psql -X -U postgres -d erasure_restore -v ON_ERROR_STOP=1 <<'SQL'
+          BEGIN;
+          DO $$ BEGIN
+            IF (SELECT count(*) FROM erasure_fixture.accounts) <> 2 THEN RAISE EXCEPTION 'Backup incompleto'; END IF;
+          END $$;
+          DELETE FROM erasure_fixture.accounts a USING erasure_fixture.erasure_log e WHERE a.id=e.id;
+          DELETE FROM erasure_fixture.accounts a USING erasure_fixture.erasure_log e WHERE a.id=e.id;
+          DO $$ BEGIN
+            IF EXISTS (SELECT FROM erasure_fixture.accounts WHERE id=1)
+               OR NOT EXISTS (SELECT FROM erasure_fixture.accounts WHERE id=2 AND label='controllo fittizio')
+               OR (SELECT count(*) FROM erasure_fixture.accounts) <> 1
+            THEN RAISE EXCEPTION 'Riapplicazione cancellazioni fallita'; END IF;
+          END $$;
+          COMMIT;
+          SQL
+          rm -f /tmp/angel-accounts-fixture.sql /tmp/angel-erasure-fixture.sql
+          echo 'PASS backup PostgreSQL fittizio: account cancellato escluso prima della riapertura, controllo preservato'
