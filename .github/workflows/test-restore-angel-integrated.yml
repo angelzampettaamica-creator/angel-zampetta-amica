@@ -2,7 +2,9 @@ name: Ripristino integrato schema Angel Auth e Storage
 on:
   push:
     branches: ['test/supabase-js-2.119.2']
-    paths: ['.github/workflows/test-restore-auth-storage.yml']
+    paths:
+      - '.github/workflows/test-restore-angel-integrated.yml'
+      - 'docs/test/angel-test-schema.sql'
 permissions:
   contents: read
 jobs:
