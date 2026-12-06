@@ -22,3 +22,11 @@ Rilevazione iniziale dello staging: 15.275.699 byte database; zero oggetti e byt
 3. Su Android e iPhone già disponibili verificare installazione, avvio, offline, ripresa, aggiornamento, accessibilità e un percorso essenziale. Rilevare contatori prima e dopo.
 4. Solo dopo i percorsi precedenti, provare la chiusura dell’account fittizio e la perdita di accesso nella sessione già aperta, quando l’orchestrazione definitiva sarà pronta. Conservare il risultato dello storico di controparte e del restore con schema applicativo integrato.
 5. Chiudere con le decisioni su titolare, recapiti, revisione giuridica, beta e criteri di lancio. La beta reale e il lancio sono attività successive con autorizzazioni distinte.
+
+## Sessione conclusiva MVP del titolare
+
+1. Caricare il pacchetto aggiornato nel progetto Netlify privato esistente. Confermare versione e Private. Controllo esterno di diniego per il nuovo deploy.
+2. Sulla prenotazione e sui due account fittizi esistenti, verificare solo nome/comune, nome in chat e notifica non letta di un nuovo messaggio. Verificare foto privata e diniego a un estraneo se la funzione resta abilitata. Usare Android e iPhone già disponibili per un percorso essenziale e leggibilità.
+3. Con un account fittizio dedicato inviare la richiesta di chiusura dall’Area personale, conservare il riferimento, poi far eseguire all’operatore la procedura del caso semplice e verificare esito e accesso residuo. Provare il recapito per chi non accede quando approvato. Il restore integrato è già superato.
+
+La decisione sull’accesso gratuito e privato per più partecipanti resta separata dalla sessione del titolare. Nessun invito durante il collaudo.
