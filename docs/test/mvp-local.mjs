@@ -36,6 +36,30 @@ function sql(query) {
 const owner = await fixture();
 const other = await fixture();
 const closing = await fixture();
+const moderator = await fixture();
+const completed = randomUUID();
+const pending = randomUUID();
+sql(`
+  INSERT INTO public.amministratori (utente_id, ruolo) VALUES ('${moderator.id}', 'moderatore');
+  INSERT INTO public.prenotazioni (id, proprietario_id, custode_id, data_inizio, data_fine, servizio, stato)
+  VALUES ('${completed}', '${owner.id}', '${other.id}', current_date - 4, current_date - 3, 'custodia', 'completata'),
+         ('${pending}', '${owner.id}', '${other.id}', current_date + 3, current_date + 4, 'custodia', 'in_attesa');
+`);
+const review = { prenotazione_id: completed, proprietario_id: owner.id, custode_id: other.id, voto: 5, commento: 'Collaudo fittizio' };
+assert.ok((await closing.account.from('recensioni').insert(review)).error, 'scrittura recensione da estraneo');
+assert.ok((await owner.account.from('recensioni').insert({ ...review, prenotazione_id: pending })).error, 'recensione prematura');
+ok(await owner.account.from('recensioni').insert(review), 'recensione proprietario');
+assert.equal(ok(await other.account.from('recensioni').select('voto').eq('prenotazione_id', completed).single(), 'recensione custode').voto, 5);
+assert.deepEqual(ok(await closing.account.from('recensioni').select('voto').eq('prenotazione_id', completed), 'recensioni isolate'), []);
+
+const announcement = { categoria: 'aiuto', titolo: 'Collaudo fittizio', comune: 'Grumello del Monte', descrizione: 'Annuncio sintetico di collaudo.' };
+const { id: announcementId } = ok(await owner.account.from('annunci_solidali').insert(announcement).select('id').single(), 'annuncio Solidale in revisione');
+assert.deepEqual(ok(await closing.account.from('annunci_solidali').update({ stato: 'pubblicato' }).eq('id', announcementId).select('id'), 'tentativo moderazione utente ordinario'), []);
+assert.equal(ok(await moderator.account.from('annunci_solidali').update({ stato: 'pubblicato' }).eq('id', announcementId).select('stato').single(), 'moderazione autorizzata').stato, 'pubblicato');
+assert.equal(ok(await closing.account.from('annunci_solidali').select('stato').eq('id', announcementId).single(), 'annuncio pubblicato visibile').stato, 'pubblicato');
+assert.deepEqual(ok(await moderator.account.rpc('elenco_collaboratori'), 'moderatore senza privilegi fondatore'), []);
+console.log('PASS API Angel: recensioni su custodia conclusa, isolamento e moderazione Solidale a privilegi limitati');
+
 const path = owner.id + '/fixture.png';
 const image = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAusB9Y9om14AAAAASUVORK5CYII=', 'base64');
 const ownerStorage = owner.account.storage.from(bucket);
