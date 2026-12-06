@@ -9,21 +9,14 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 2
     steps:
-      - name: Controlla TLS e risposta senza sessione
+      - name: Controlla TLS e diniego senza sessione su pagine e file
         shell: bash
         run: |
           set -euo pipefail
-          curl -q --silent --show-error --max-time 20 --dump-header headers.txt --output body.txt https://endearing-capybara-2a31b9.netlify.app/
-          node --input-type=module <<'JS'
-          import fs from 'node:fs';
-          import assert from 'node:assert/strict';
-          const headers = fs.readFileSync('headers.txt','utf8');
-          const body = fs.readFileSync('body.txt','utf8');
-          const status = Number(headers.match(/^HTTP\/\S+ (\d+)/im)?.[1]);
-          const location = headers.match(/^location:\s*(\S+)/im)?.[1];
-          const branded = /netlify|site protected/i.test(body);
-          const probeVisible = /Pagina di verifica dell.accesso|Controllo preliminare dello staging/i.test(body);
-          const denied = [401,403].includes(status) && branded || status >= 300 && status < 400 && location && /^(?:https:\/\/(?:app\.netlify\.com|.+\.netlify\.app))?\/[^#]*?(?:login|authorize|auth)/i.test(location);
-          console.log(JSON.stringify({ status, redirectHost:location?.startsWith('https:') ? new URL(location).hostname : null, branded, probeVisible, denied:!!denied }));
-          assert.ok(!probeVisible && denied, 'Protezione non dimostrata');
-          JS
+          failed=0
+          for route in / /index.html /accesso.html /nuova-password.html /amministrazione.html /manifest.webmanifest /sw.js /comuni-italiani.json; do
+            status=$(curl -q --silent --show-error --max-time 10 --output /dev/null --write-out '%{http_code}' "https://endearing-capybara-2a31b9.netlify.app${route}")
+            printf '%s %s\n' "$route" "$status"
+            case "$status" in 401|403) ;; *) failed=1 ;; esac
+          done
+          test "$failed" -eq 0
