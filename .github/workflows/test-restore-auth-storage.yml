@@ -52,7 +52,7 @@ jobs:
           umask 077
           ./node_modules/.bin/supabase status -o json >.beta-local.json
           mkdir -p restore/supabase/migrations
-          sed -e 's/angel-beta-ci/angel-restore-ci/g' -e 's/5432/5532/g' supabase/config.toml > restore/supabase/config.toml
+          sed -e 's/angel-beta-ci/angel-restore-ci/g' -e 's/5432/3543/g' supabase/config.toml > restore/supabase/config.toml
           cp supabase/migrations/*.sql restore/supabase/migrations/
           trap './node_modules/.bin/supabase --workdir restore stop --no-backup >/dev/null 2>&1 || true; ./node_modules/.bin/supabase stop --no-backup >/dev/null 2>&1 || true; rm -f .beta-local.json .restore-local.json .fixture.json .auth.sql .file.png' EXIT
           ./node_modules/.bin/supabase --workdir restore start -x studio,postgres-meta,edge-runtime,logflare,vector,supavisor,realtime,imgproxy >/tmp/angel-restore-start.log 2>&1 || { tail -n 15 /tmp/angel-restore-start.log; exit 1; }
@@ -90,7 +90,7 @@ jobs:
           import {readFile} from 'node:fs/promises';
           import {createClient} from '@supabase/supabase-js';
           const b=JSON.parse(await readFile('.restore-local.json','utf8'));
-          assert.equal(b.API_URL,'http://127.0.0.1:55321');
+          assert.equal(b.API_URL,'http://127.0.0.1:35431');
           const opts={auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}};
           const root=createClient(b.API_URL,b.SECRET_KEY||b.SERVICE_ROLE_KEY,opts);
           function ok(result){if(result.error) throw Error(result.error.code||result.error.name); return result.data;}
