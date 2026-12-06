@@ -41,6 +41,8 @@ const completed = randomUUID();
 const pending = randomUUID();
 sql(`
   INSERT INTO public.amministratori (utente_id, ruolo) VALUES ('${moderator.id}', 'moderatore');
+  INSERT INTO private.comuni_italiani (nome, provincia, nome_norm, lat, lon)
+  VALUES ('Grumello del Monte', 'BG', 'grumello del monte', 45.64, 9.88) ON CONFLICT DO NOTHING;
   BEGIN;
   SELECT set_config('request.jwt.claim.sub', '${owner.id}', true);
   SELECT set_config('request.jwt.claims', json_build_object('sub', '${owner.id}')::text, true);
@@ -56,7 +58,7 @@ ok(await owner.account.from('recensioni').insert(review), 'recensione proprietar
 assert.equal(ok(await other.account.from('recensioni').select('voto').eq('prenotazione_id', completed).single(), 'recensione custode').voto, 5);
 assert.deepEqual(ok(await closing.account.from('recensioni').select('voto').eq('prenotazione_id', completed), 'recensioni isolate'), []);
 
-const announcement = { categoria: 'aiuto', titolo: 'Collaudo fittizio', comune: 'Grumello del Monte', descrizione: 'Annuncio sintetico di collaudo.' };
+const announcement = { categoria: 'aiuto', titolo: 'Collaudo fittizio', comune: 'Grumello del Monte (BG)', descrizione: 'Annuncio sintetico di collaudo.' };
 const { id: announcementId } = ok(await owner.account.from('annunci_solidali').insert(announcement).select('id').single(), 'annuncio Solidale in revisione');
 assert.deepEqual(ok(await closing.account.from('annunci_solidali').update({ stato: 'pubblicato' }).eq('id', announcementId).select('id'), 'tentativo moderazione utente ordinario'), []);
 assert.equal(ok(await moderator.account.from('annunci_solidali').update({ stato: 'pubblicato' }).eq('id', announcementId).select('stato').single(), 'moderazione autorizzata').stato, 'pubblicato');
