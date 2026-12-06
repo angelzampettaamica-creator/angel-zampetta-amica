@@ -43,6 +43,10 @@ sql(`
   INSERT INTO public.amministratori (utente_id, ruolo) VALUES ('${moderator.id}', 'moderatore');
   INSERT INTO private.comuni_italiani (nome, provincia, nome_norm, lat, lon)
   VALUES ('Grumello del Monte', 'BG', 'grumello del monte', 45.64, 9.88) ON CONFLICT DO NOTHING;
+  INSERT INTO public.profili (id, nome, comune)
+  VALUES ('${owner.id}', 'Proprietario fittizio', 'Grumello del Monte (BG)'),
+         ('${other.id}', 'Custode fittizio', 'Grumello del Monte (BG)')
+  ON CONFLICT (id) DO UPDATE SET nome=excluded.nome, comune=excluded.comune;
   BEGIN;
   SELECT set_config('request.jwt.claim.sub', '${owner.id}', true);
   SELECT set_config('request.jwt.claims', json_build_object('sub', '${owner.id}')::text, true);
