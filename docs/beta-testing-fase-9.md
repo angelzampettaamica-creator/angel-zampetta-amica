@@ -71,3 +71,5 @@ Stati: **nuovo → riprodotto → assegnato → corretto → da riverificare →
 - **Aperti per inviti:** URL HTTPS di prova, configurazione SMTP e recapito esterno, flussi autenticati del sito reale di prova, cancellazione e prove su telefoni fisici. Nessun dato di produzione coinvolto.
 
 I risultati di ambiente locale, SQL, mock browser e installazione fisica sono evidenze distinte. Nessuna simulazione assume il ruolo di collaudo HTTPS su staging reale.
+
+Il [piano operativo beta privata](beta-privata-10-giorni.md) aggiorna la proposta di dimensione e durata a 8 partecipanti per 10 giorni e contiene informativa, assistenza, accesso e revoca. Restano da approvare date, recapiti e accesso. Nessun invito o servizio attivato.
