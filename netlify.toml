@@ -1,0 +1,13 @@
+[build]
+  publish = "public"
+
+[[edge_functions]]
+  function = "probe"
+  path = "/*"
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    Cache-Control = "private, no-store"
+    X-Robots-Tag = "noindex, nofollow"
+    X-Content-Type-Options = "nosniff"
