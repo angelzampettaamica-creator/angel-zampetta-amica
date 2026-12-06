@@ -35,3 +35,12 @@ jobs:
           assert.ok([301, 302, 307, 308].includes(status));
           assert.equal(location, 'https://endearing-capybara-2a31b9.netlify.app/');
           JS
+      - name: Controlla il permalink Netlify senza sessione
+        shell: bash
+        run: |
+          set -euo pipefail
+          for route in / /accesso.html /manifest.webmanifest; do
+            status=$(curl -q --silent --show-error --max-time 10 --output /dev/null --write-out '%{http_code}' "https://6b152545819668ff3e6a2b00--endearing-capybara-2a31b9.netlify.app${route}")
+            printf '%s %s\n' "$route" "$status"
+            case "$status" in 401|403) ;; *) exit 1 ;; esac
+          done
