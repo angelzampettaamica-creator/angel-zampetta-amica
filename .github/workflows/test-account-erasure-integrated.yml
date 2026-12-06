@@ -50,18 +50,18 @@ jobs:
           REVOKE ALL ON private_erasure_test FROM anon, authenticated;
           CREATE FUNCTION public.erasure_fixture_blocked() RETURNS boolean
           LANGUAGE sql STABLE SECURITY DEFINER SET search_path=''
-          AS $ SELECT EXISTS (SELECT FROM public.private_erasure_test WHERE id=auth.uid()) $;
+          AS $body$ SELECT EXISTS (SELECT FROM public.private_erasure_test WHERE id=auth.uid()) $body$;
           REVOKE ALL ON FUNCTION public.erasure_fixture_blocked() FROM PUBLIC;
           GRANT EXECUTE ON FUNCTION public.erasure_fixture_blocked() TO authenticated;
           CREATE POLICY fixture_storage_block ON storage.objects AS RESTRICTIVE FOR ALL TO authenticated
             USING (NOT public.erasure_fixture_blocked()) WITH CHECK (NOT public.erasure_fixture_blocked());
           CREATE FUNCTION public.erasure_fixture_pre_request() RETURNS void
-          LANGUAGE plpgsql SET search_path='' AS $
+          LANGUAGE plpgsql SET search_path='' AS $body$
           BEGIN
             IF current_user='authenticated' AND public.erasure_fixture_blocked() THEN
               RAISE insufficient_privilege USING MESSAGE='Account in chiusura';
             END IF;
-          END $;
+          END $body$;
           ALTER ROLE authenticator SET pgrst.db_pre_request='public.erasure_fixture_pre_request';
           CREATE TABLE public.erasure_fixture_history (
             id integer PRIMARY KEY,
