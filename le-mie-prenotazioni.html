@@ -65,6 +65,11 @@ a { color: #187456; }
 <div id="inviate">Caricamento...</div>
 
 <p id="messaggio" role="status"></p>
+<section id="storico-minimo" aria-labelledby="storico-minimo-titolo" hidden>
+  <h2 id="storico-minimo-titolo">Storico essenziale delle custodie</h2>
+  <p id="storico-minimo-esito" role="status"></p>
+  <ul id="storico-minimo-lista"></ul>
+</section>
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js" integrity="sha384-A97u3Qnt9GZHURO9YJZRe7VQgGUeFzcv6I1oIGnUTxQrCxnpQMwR0/G8F2zt9abZ" crossorigin="anonymous"></script><script src="avatar.js?v=6"></script>
@@ -350,5 +355,6 @@ if(['attive','storico','archivio','tutte','nascoste'].includes(filtroLink))docum
 document.getElementById("filtro").onchange=carica;
 carica();
 </script>
+<script src="storico-custodie-minimo.js" defer></script>
 <script src="pwa.js?v=2" defer></script></body>
 </html>
