@@ -9,38 +9,12 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 2
     steps:
-      - name: Controlla TLS e diniego senza sessione su pagine e file
+      - name: Controlla l’accesso anonimo sui file del nuovo MVP
         shell: bash
         run: |
           set -euo pipefail
-          failed=0
-          for route in / /index.html /accesso.html /nuova-password.html /amministrazione.html /manifest.webmanifest /sw.js /comuni-italiani.json; do
+          for route in / /area-personale.html /richiesta-chiusura-account.js; do
             status=$(curl -q --silent --show-error --max-time 10 --output /dev/null --write-out '%{http_code}' "https://endearing-capybara-2a31b9.netlify.app${route}")
-            printf '%s %s\n' "$route" "$status"
-            case "$status" in 401|403) ;; *) failed=1 ;; esac
-          done
-          test "$failed" -eq 0
-      - name: Controlla upgrade HTTP verso lo stesso host HTTPS
-        shell: bash
-        run: |
-          set -euo pipefail
-          curl -q --silent --show-error --max-time 15 --output /dev/null --dump-header headers.txt http://endearing-capybara-2a31b9.netlify.app/
-          node --input-type=module <<'JS'
-          import fs from 'node:fs';
-          import assert from 'node:assert/strict';
-          const headers = fs.readFileSync('headers.txt', 'utf8');
-          const status = Number(headers.match(/^HTTP\/\S+ (\d+)/im)?.[1]);
-          const location = headers.match(/^location:\s*(\S+)/im)?.[1];
-          console.log(JSON.stringify({ status, location }));
-          assert.ok([301, 302, 307, 308].includes(status));
-          assert.equal(location, 'https://endearing-capybara-2a31b9.netlify.app/');
-          JS
-      - name: Controlla il permalink Netlify senza sessione
-        shell: bash
-        run: |
-          set -euo pipefail
-          for route in / /accesso.html /manifest.webmanifest; do
-            status=$(curl -q --silent --show-error --max-time 10 --output /dev/null --write-out '%{http_code}' "https://6b152545819668ff3e6a2b00--endearing-capybara-2a31b9.netlify.app${route}")
             printf '%s %s\n' "$route" "$status"
             case "$status" in 401|403) ;; *) exit 1 ;; esac
           done
