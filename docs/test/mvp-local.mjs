@@ -55,7 +55,10 @@ try {
   const context = await browser.newContext({ serviceWorkers: 'block' });
   await context.route('**/*', async route => {
     const url = new URL(route.request().url());
-    if (url.origin === api) return route.continue();
+    if (url.origin === site && /^\/(auth|rest|storage)\/v1\//.test(url.pathname)) {
+      const response = await route.fetch({ url: api + url.pathname + url.search, maxRedirects: 0 });
+      return route.fulfill({ response });
+    }
     if (url.hostname === 'cdn.jsdelivr.net' && url.pathname === '/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js') {
       return route.fulfill({ path: 'node_modules/@supabase/supabase-js/dist/umd/supabase.js', headers: { 'access-control-allow-origin': '*' }, contentType: 'application/javascript' });
     }
@@ -65,7 +68,7 @@ try {
     try { data = await readFile(filename); }
     catch (error) { if (error.code !== 'ENOENT') throw error; return route.fulfill({ status: 404 }); }
     if (filename.endsWith('.html')) {
-      const html = data.toString().replace(/https:\/\/[a-z0-9]+\.supabase\.co\b/g, api).replace(/sb_publishable_[a-z0-9_-]+/gi, () => key);
+      const html = data.toString().replace(/https:\/\/[a-z0-9]+\.supabase\.co\b/g, site).replace(/sb_publishable_[a-z0-9_-]+/gi, () => key);
       return route.fulfill({ body: html, contentType: 'text/html; charset=utf-8' });
     }
     if (filename === 'richiesta-chiusura-account.js') {
