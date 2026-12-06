@@ -112,7 +112,7 @@ try {
   await page.goto(await mailCallback(email,'signup','accesso'));
   await login(password);
   await page.waitForURL('**/area-personale.html');
-  await page.getByText(/Benvenuto! Accesso effettuato/).waitFor();
+  await page.waitForFunction(() => document.getElementById('messaggio')?.textContent.includes('Benvenuto! Accesso effettuato'));
   console.log('PASS HTTPS locale e registrazione/conferma/login via interfaccia');
 
   await open('recupera-password');
@@ -128,7 +128,7 @@ try {
   await page.getByText(/Email o password non corrette/).waitFor();
   await login(next);
   await page.waitForURL('**/area-personale.html');
-  await page.getByText(/Benvenuto! Accesso effettuato/).waitFor();
+  await page.waitForFunction(() => document.getElementById('messaggio')?.textContent.includes('Benvenuto! Accesso effettuato'));
   assert.equal(forbidden,0,'nessuna richiesta esterna dal frontend');
   console.log('PASS recupero via interfaccia, password vecchia respinta, nuova accettata');
 } catch (error) {
