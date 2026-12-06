@@ -26,3 +26,5 @@ Il contatore storico resta separato dalle priorità: i sei blocchi aperti sono 3
 Il ripristino integrato è superato ([CI](https://github.com/angelzampettaamica-creator/angel-zampetta-amica/actions/runs/47698920497)). Netlify Free Private consente la visita al solo Team Owner secondo la documentazione Netlify. Il deploy corrente serve per il collaudo del titolare. Per una beta autonoma con più persone serve una soluzione di accesso gratuito e privato verificata prima degli inviti. [Visibilità Netlify](https://docs.netlify.com/manage/security/secure-access-to-sites/project-visibility/).
 
 [Proposta di accesso nominativo e decisioni da approvare](accesso-beta-privata.md). Accesso multiutente proposto con Cloudflare Access Free, condizionato all’onboarding senza addebiti e ai collaudi. Nessun servizio attivato o invito inviato.
+
+Il [piano operativo beta privata](beta-privata-10-giorni.md) aggiorna la proposta di dimensione e durata a 8 partecipanti per 10 giorni e contiene informativa, assistenza, accesso e revoca. Restano da approvare date, recapiti e accesso. Nessun invito o servizio attivato.
