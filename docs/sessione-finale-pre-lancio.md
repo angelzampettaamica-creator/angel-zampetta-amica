@@ -14,3 +14,11 @@ Ambiente: Netlify privato endearing-capybara-2a31b9 e Supabase Angel Test Ripris
 Ordine della sessione: accesso privato e verifica versione → percorsi con ruoli → prove mobile → cancellazione del solo account fittizio → esame esiti e decisioni. Per ogni prova registrare «superata», «fallita» o «non eseguita», allegando l’evidenza. Una prova SQL non sostituisce UI, API o WebSocket. Un esito locale non prova lo staging ospitato. Un blocco si chiude solo quando sono soddisfatti tutti i criteri del piano operativo.
 
 Rilevazione iniziale dello staging: 15.275.699 byte database; zero oggetti e byte Storage secondo i metadati; zero bucket pubblici. Misura puntuale, non misura di egress o capacità mensile.
+
+## Sequenza manuale aggiornata
+
+1. Aprire il Netlify privato con le sessioni già autorizzate. Sulla prenotazione esistente verificare solo i nomi e i comuni corretti, i nomi in chat e la notifica non letta dopo un unico nuovo messaggio fittizio. Ricerca, invio, ricezione e accettazione già superati.
+2. Usare una custodia di prova conclusa, da predisporre prima della sessione, per il percorso recensione dalla UI. Usare una foto sintetica per upload, visualizzazione consentita, diniego all’estraneo e rimozione concordata. Usare un ruolo amministrativo di prova autorizzato per moderare un annuncio Solidale di prova e controllare il diniego all’utente ordinario.
+3. Su Android e iPhone già disponibili verificare installazione, avvio, offline, ripresa, aggiornamento, accessibilità e un percorso essenziale. Rilevare contatori prima e dopo.
+4. Solo dopo i percorsi precedenti, provare la chiusura dell’account fittizio e la perdita di accesso nella sessione già aperta, quando l’orchestrazione definitiva sarà pronta. Conservare il risultato dello storico di controparte e del restore con schema applicativo integrato.
+5. Chiudere con le decisioni su titolare, recapiti, revisione giuridica, beta e criteri di lancio. La beta reale e il lancio sono attività successive con autorizzazioni distinte.
