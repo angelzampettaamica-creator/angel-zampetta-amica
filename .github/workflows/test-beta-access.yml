@@ -1,0 +1,57 @@
+name: Accessi beta con Supabase isolato
+on:
+  push:
+    branches: ['test/supabase-js-2.119.2']
+    paths:
+      - '.github/workflows/test-beta-access.yml'
+      - 'docs/test/beta-access*'
+      - 'docs/test/beta-edge.mjs'
+      - 'docs/test/angel-test-schema.sql'
+permissions:
+  contents: read
+jobs:
+  services:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - name: Collaudo ammissione beta su Supabase effimero
+        shell: bash
+        run: |
+          set -euo pipefail
+          git clone --quiet --single-branch --branch test/supabase-js-2.119.2 https://github.com/angelzampettaamica-creator/angel-zampetta-amica.git checkout
+          cd checkout
+          git checkout --quiet "$GITHUB_SHA"
+          npm install --no-audit --no-fund --no-save supabase@3.5.0 @supabase/supabase-js@2.119.2
+          mkdir -p supabase/migrations
+          cat > supabase/config.toml <<'TOML'
+          project_id = "angel-beta-ci"
+          [api]
+          enabled = true
+          port = 54321
+          [db]
+          port = 54322
+          major_version = 17
+          [local_smtp]
+          enabled = true
+          port = 54324
+          [storage]
+          enabled = true
+          file_size_limit = "5MiB"
+          [auth]
+          enabled = true
+          enable_signup = false
+          site_url = "http://127.0.0.1:3000"
+          additional_redirect_urls = ["http://127.0.0.1:3000/accesso", "http://127.0.0.1:3000/nuova-password"]
+          [auth.email]
+          enable_signup = false
+          enable_confirmations = true
+          max_frequency = "1s"
+          TOML
+          trap './node_modules/.bin/supabase stop --no-backup >/dev/null 2>&1 || true; rm -f .beta-local.json' EXIT
+          ./node_modules/.bin/supabase start -x studio,postgres-meta,edge-runtime,logflare,vector,supavisor,realtime,imgproxy >/tmp/angel-beta-start.log 2>&1 || { tail -n 25 /tmp/angel-beta-start.log | grep -Ei 'error|failed|unhealthy|invalid' | sed -E 's#https?://[^ ]+#(URL omesso)#g' || true; exit 1; }
+          umask 077
+          ./node_modules/.bin/supabase status -o json >.beta-local.json
+          docker exec supabase_db_angel-beta-ci psql -X -U postgres -d postgres -v ON_ERROR_STOP=1 -c 'CREATE EXTENSION IF NOT EXISTS btree_gist WITH SCHEMA extensions; ALTER DEFAULT PRIVILEGES IN SCHEMA public REVOKE ALL ON TABLES FROM anon, authenticated;'
+          docker exec -i supabase_db_angel-beta-ci psql -X -1 -q -U postgres -d postgres -v ON_ERROR_STOP=1 < docs/test/angel-test-schema.sql
+          docker exec -i supabase_db_angel-beta-ci psql -X -1 -q -U postgres -d postgres -v ON_ERROR_STOP=1 < docs/test/beta-access.sql
+          node docs/test/beta-access-test.mjs
