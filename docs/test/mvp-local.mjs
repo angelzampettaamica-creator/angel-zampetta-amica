@@ -73,16 +73,17 @@ try {
     }
     return route.fulfill({ path: filename });
   });
-  await context.addInitScript(({ origin, session }) => {
-    if (location.origin === origin) localStorage.setItem('sb-127-auth-token', JSON.stringify(session));
-  }, { origin: site, session: closing.session });
   const page = await context.newPage();
-  await page.goto(site + '/area-personale.html');
+  await page.goto(site + '/accesso.html');
+  await page.getByLabel('Email', { exact: true }).fill(closing.email);
+  await page.getByLabel('Password', { exact: true }).fill(closing.password);
+  await page.getByRole('button', { name: 'Accedi', exact: true }).click();
+  await page.waitForURL(site + '/area-personale.html', { timeout: 15000 });
   const panel = page.getByRole('region', { name: 'Richiedi la chiusura dell’account' });
   await panel.getByRole('checkbox').check();
   await panel.getByRole('button', { name: 'Invia richiesta' }).click();
   const status = panel.getByRole('status');
-  await status.getByText(/Richiesta ricevuta/).waitFor();
+  await page.getByText(/Richiesta ricevuta/).waitFor();
   const receipt = (await status.innerText()).match(/[0-9a-f-]{36}$/i)?.[0];
   assert.match(receipt ?? '', /^[0-9a-f-]{36}$/i);
   assert.match(closing.id, /^[0-9a-f-]{36}$/i);
