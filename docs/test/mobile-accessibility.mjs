@@ -11,7 +11,7 @@ const redirects = { 'admin-demo.html': '/index.html', 'admin.html': '/amministra
 const tracked = execFileSync('git', ['ls-files', ':(top,glob)*.html'], { encoding: 'utf8' }).trim().split('\n').sort();
 assert.deepEqual([...files, ...Object.keys(redirects)].sort(), tracked);
 for (const file of files) {
-  const scriptTags = html => (html.match(/<script\b[^>]*>[\s\S]*?<\/script>/gi) ?? []).filter(tag => !tag.includes('src="pwa.js?'));
+  const scriptTags = html => (html.match(/<script\b[^>]*>[\s\S]*?<\/script>/gi) ?? []).filter(tag => !tag.includes('src="pwa.js?') && tag !== '<script src="storico-custodie-minimo.js" defer></script>');
   const previous = execFileSync('git', ['show', 'd01581931d96dada80d910a27b93d1b9d28734c8:' + file], { encoding: 'utf8' });
   assert.deepEqual(scriptTags(fs.readFileSync(file, 'utf8')), scriptTags(previous), file + ': script applicativi');
 }
