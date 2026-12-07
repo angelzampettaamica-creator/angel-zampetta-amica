@@ -170,3 +170,23 @@ Se persona fisica, confermare nome e cognome completi e il recapito operativo pu
 I periodi concordati come base sono riportati nella bozza informativa: 90 giorni dalla chiusura per ticket ordinari, 12 mesi per il registro minimo e 30 giorni per la rotazione delle copie manuali controllate. La cancellazione a 90 giorni è configurata per il nuovo modulo sullo staging. Il job non gestisce registro, copie manuali o corrispondenza. Le eccezioni sono circoscritte alla durata dell’obbligo o della necessità probatoria documentata. I log API/Database Supabase Free sono distinti dai registri propri del titolare.
 
 [Registro DPF](https://www.dataprivacyframework.gov/list) · [DPA Netlify](https://www.netlify.com/pdf/netlify-dpa.pdf) · [Trust Center Netlify](https://www.netlify.com/trust-center/) · [Subfornitori Supabase, 12 ottobre 2026](https://supabase.com/legal/subprocessor-list/October-12-2026.pdf) · [DPA Supabase](https://supabase.com/legal/customer-resources/data-processing-addendum)
+
+## Testi per approvazione e conferma del recapito
+
+Il titolare, persona fisica, ha confermato il proprio nominativo e ha approvato il modulo senza account come recapito operativo, subordinato a validazione e autorizzazione alla pubblicazione. Il nominativo è già disponibile per la versione consegnata privatamente e resta fuori da questo repository. Il collegamento definitivo va inserito quando il modulo sarà autorizzato e disponibile. Gmail resta riservato ai collaudi.
+
+### Riscontro supplementare Netlify
+
+Il Trust Center Netlify pubblica le categorie di sub-responsabili e i Paesi. EUCSoft riporta Netlify Inc. attiva EU–US DPF per dati non-HR fino al 17 dicembre 2026, con osservazione del 25 ottobre e un riscontro successivo dell'indice pubblico il 7 dicembre. Il link all'API ufficiale fornito da EUCSoft è stato seguito: l'API non è accessibile dall'ambiente di verifica, come la pagina interattiva già provata. Questo riscontro rafforza l'evidenza del fornitore e della scheda storica; lo stato attuale del registro non è confermato indipendentemente. Il 17 dicembre è la data riportata dalla fonte secondaria; verificare il rinnovo prima di fare affidamento sulla certificazione oltre tale data. Se il DPF non è utilizzabile, verificare che le SCC previste dal DPA coprano il flusso e completare la valutazione e le misure pertinenti. I documenti pubblici non dimostrano quali subfornitori e Paesi siano effettivamente coinvolti per log, supporto e accessi remoti di questo ambiente.
+
+### Versione candidata destinata agli utenti
+
+I testi da approvare sono [informativa privacy](../privacy.html), [condizioni di utilizzo](../condizioni.html) e [regole della community](../community.html), con il nominativo confermato fornito in privato e il link del recapito da inserire dopo validazione. Nel modulo, usare il testo seguente.
+
+> Puoi contattare il titolare per privacy e assistenza anche senza un account. Descrivi soltanto ciò che serve per trattare la richiesta. Evita di inserire password, documenti o dati di altre persone. Dopo l’invio ricevi un codice privato per consultare la risposta su questa pagina. Conservalo in un luogo sicuro e non condividerlo. Se per rispondere è necessario verificare la tua identità, il titolare ti indicherà una modalità appropriata.
+
+> Il testo delle richieste ordinarie è cancellato entro 90 giorni dalla chiusura. Il registro minimo è conservato fino a 12 mesi. Le copie manuali controllate ruotano entro 30 giorni. In presenza di un obbligo di legge o di una contestazione conserviamo soltanto i dati necessari per il tempo motivato. Eventuali trasferimenti fuori dallo SEE e relative garanzie saranno indicati in base ai flussi effettivi nell’informativa autorizzata.
+
+Approvare la versione completa solo dopo il riscontro del meccanismo e dell'ambito dei trasferimenti effettivi. L'approvazione dei testi e l'autorizzazione alla pubblicazione sono decisioni distinte. Stato **5/6**, nessuna pubblicazione.
+
+[Netlify Trust Center](https://www.netlify.com/trust-center/) · [EUCSoft, riscontro supplementare](https://eucsoft.com/en/vendors/netlify/) · [Registro ufficiale DPF](https://www.dataprivacyframework.gov/list)
