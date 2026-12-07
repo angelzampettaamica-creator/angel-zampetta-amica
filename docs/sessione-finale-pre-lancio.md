@@ -40,3 +40,36 @@ Questa checklist sostituisce le liste di prove manuali precedenti ai fini della 
 - [ ] **Accesso e autorizzazione del gruppo.** Netlify Free Private resta riservato al Team Owner. Prima di invitare utenti, verificare un accesso privato gratuito per il gruppo con permessi limitati, decidere partecipanti, ruoli e perimetro del pilota, quindi dare via libera esplicito agli inviti. Nessuna apertura pubblica.
 
 Il controllo automatico locale resta attivo sul ramo di prova per modifiche ai file del frontend, al collaudo e al SQL. Quando cambia lo schema di prova, aggiornare la copia strutturale usata dai test. Il collaudo avvia solo istanze effimere con dati fittizi.
+
+## Blocco 5 — prova ospitata dedicata
+
+Usare esclusivamente `angel-chiusura-test@example.invalid` in Angel Test Ripristino. Il controllo iniziale ha confermato che l’account manca. Crearlo da Authentication → Users → Add user → Create new user, con conferma automatica se disponibile, senza invito e senza privilegi applicativi. La password temporanea resta nella sessione del titolare. Il connettore disponibile non espone l’Auth Admin API per creare l’account in modo supportato.
+
+1. Accedere come account dedicato sul Netlify privato. Mantenere aperta l’Area personale e avviare il seguente osservatore nella console; non copiare il token né i contenuti delle notifiche.
+2. Quando la console indica SUBSCRIBED, l’operatore inserisce nello staging una notifica marcatore B5-PRE solo per l’account dedicato. Attendere il riscontro positivo. L’identità dispone così di una connessione attiva prima della chiusura.
+3. Dall’interfaccia, inviare la richiesta di chiusura. Comunicare soltanto il riferimento della richiesta. L’operatore verifica corrispondenza, account fittizio, assenza di prenotazioni o dipendenze condivise e il percorso di blocco previsto, quindi inietta il marcatore B5-POST prima della finalizzazione.
+4. Appurare che la connessione già aperta non riceva B5-POST. In parallelo l’operatore verifica lato database l’avvenuto inserimento del marcatore, e usa un destinatario fittizio di controllo se necessario a distinguere un diniego da un errore della connessione. Controllare anche il diniego Data API con la sessione precedente. Finalizzare soltanto l’account dedicato, poi verificare il diniego di un nuovo accesso. I collaudi già superati in isolamento non vanno ripetuti.
+
+```js
+(async () => {
+  const db = supabaseClient;
+  if (location.hostname !== 'endearing-capybara-2a31b9.netlify.app' ||
+      db.supabaseUrl !== 'https://fhlommbvycoqxcxfyjrf.supabase.co') {
+    return console.log('Ambiente di prova non riconosciuto');
+  }
+  const { data: { user }, error } = await db.auth.getUser();
+  if (error || user?.email !== 'angel-chiusura-test@example.invalid') {
+    return console.log('Serve l’account fittizio dedicato');
+  }
+  db.channel('b5-prova-' + crypto.randomUUID())
+    .on('postgres_changes', {
+      event: 'INSERT', schema: 'public', table: 'notifiche',
+      filter: 'utente_id=eq.' + user.id
+    }, ({ new: row }) => {
+      if (['B5-PRE', 'B5-POST'].includes(row.messaggio)) console.log(row.messaggio);
+    })
+    .subscribe(status => console.log('B5 canale', status));
+})();
+```
+
+Per l’operatore: verificare tipo consentito e trigger prima di inserire i marcatori. Le prove ospitate e la decisione sulle eccezioni ai dati condivisi restano aperte. Nessun costo o invito; database originale intatto.
