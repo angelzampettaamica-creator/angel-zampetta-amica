@@ -348,3 +348,5 @@ Unità di conteggio: criterio con esito distinto. Un sottocollaudo locale suppor
 **Blocco 4 — verifica B4-M01.** Il ticket ospitato compare una sola volta e risulta aperto, ma nella categoria Accesso e profilo. Passa l’invio generico; manca il riscontro ospitato nella categoria Privacy. Prova circoscritta B4-M02. Verifica giuridica aperta. **4/6; 5 blocchi aperti.**
 
 **Blocco 4 — 5/6.** B4-M02 riscontrato in sola lettura come ticket Privacy aperto nello staging. Prova dei canali superata insieme a B4-R01. Resta esclusivamente la verifica giuridica e l’approvazione di testi e conservazione. **5 blocchi aperti.**
+
+**Blocco 4 — riscontro contrattuale Supabase Free acquisito il 7 dicembre 2026.** Il titolare conferma di aver verificato nell’account l’applicazione automatica del DPA senza firma separata. I termini pubblici richiamano il DPA salvo accordo separato efficace. Restano Netlify, documentazione dei trasferimenti effettivi e approvazione finale dei testi e della conservazione. [Evidenza contrattuale](operativita-privacy-assistenza.md#riscontro-contrattuale-supabase-free--7-dicembre-2026). **5/6; 5 blocchi aperti.**
