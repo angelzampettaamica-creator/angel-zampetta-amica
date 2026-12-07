@@ -81,3 +81,13 @@ Riportare nell'informativa i periodi o i criteri validati, con fornitori effetti
 Il messaggio ospitato B4-M01 è presente una sola volta nello staging, aperto e associato a un utente. La categoria registrata è Accesso e profilo (`accesso`), senza prenotazione collegata. L’invio dal modulo è verificato; per il collaudo Privacy serve una prova distinta selezionando esplicitamente Privacy, codice B4-M02. Conservare solo esiti e codici nel registro.
 
 Per la validazione giuridica sottoporre a un’unica revisione le bozze già censite e le evidenze sui fornitori: termini effettivi degli account e trasferimenti, qualificazione della casella consumer, tempi di log, backup, posta e ticket, criteri per le eccezioni. Il titolare approva i testi e i periodi soltanto dopo aver risolto i punti applicabili. La scelta del recapito per il collaudo non approva automaticamente il trattamento della corrispondenza reale.
+
+### B4-M02 — canali collaudati e ultimo criterio
+
+B4-M02 confermato dall’interfaccia e verificato in sola lettura nello staging: un ticket aperto della categoria Privacy, associato a un utente. Con B4-R01 la prova fittizia dei canali è superata.
+
+La tabella ufficiale Supabase Free indica un giorno di conservazione per log API e Database e nessun backup automatico. I 30 giorni già proposti per i log ordinari si riferiscono a eventuali registri controllati dal titolare e richiedono giustificazione e riscontro, senza estenderli ai log gestiti. La documentazione Netlify distingue i log delle funzioni (almeno 24 ore, fino a 7 giorni su alcuni piani); non usare questa durata per log di traffico, altri log o account specifici senza riscontro. Inventariare solo copie e registri effettivamente creati prima di fissare i termini nell’informativa.
+
+Per l’ultimo criterio occorre verificare la copertura contrattuale degli account effettivi e i trasferimenti applicabili, qualificare Gmail consumer prima di usarlo con dati reali, validare i criteri su posta, ticket, eccezioni e copie e approvare i testi coerenti con tali evidenze. Presentare questi punti insieme per la validazione giuridica. Nessun ulteriore collaudo dei canali richiesto.
+
+[Tabella dei piani Supabase](https://supabase.com/pricing) · [Log delle funzioni Netlify](https://docs.netlify.com/build/functions/logs/)

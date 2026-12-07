@@ -321,7 +321,7 @@ Unità di conteggio: criterio con esito distinto. Un sottocollaudo locale suppor
 | Blocco | Completate | Mancano | Evidenze completate | Chiusura ancora richiesta |
 |---|---:|---:|---|---|
 | 3 · Percorsi e isolamento — chiuso | 9 | 0 | Profili e ricerca; prenotazione e accettazione; nomi e comuni; chat e notifiche; isolamento delle righe; foto visibile al proprietario; recensione UI; Solidale e pannello per ruolo; diniego API Storage al custode | — |
-| 4 · Titolare e assistenza | 4 | 2 | Bozze privacy; procedure, modelli e registro; titolare e gestione personale confermati; recapito unico approvato dal titolare per il collaudo | Verifica giuridica e approvazione dei testi e della conservazione; prova fittizia dei canali |
+| 4 · Titolare e assistenza | 5 | 1 | Bozze privacy; procedure, modelli e registro; titolare e gestione personale confermati; recapito unico approvato; prova fittizia dei canali B4-R01 e B4-M02 | Verifica giuridica e approvazione dei testi e della conservazione |
 | 5 · Cancellazione e ripristino | 5 | 3 | Prenotazione attiva gestita; storico minimo isolato; token e Storage verificati in isolamento; flusso UI/API locale; ripristino integrato | Flusso ospitato completo con account fittizio; WebSocket già aperto; approvazione delle regole sulle eccezioni e sui dati condivisi |
 | 6 · Telefoni e capacità | 2 | 3 | Test mobile automatizzati; baseline delle risorse | Percorso essenziale su Android; percorso essenziale su iPhone; misura di quote e assistenza nella sessione |
 | 7 · Beta | 5 | 4 | Durata e numero approvati; guida e scheda segnalazioni pronte; accessi, scadenza, revoca e recupero isolati; secondo progetto Free con saldo riferito; Private ed Edge verificati sul dominio principale | Permalink e anteprime esistenti; accesso nominativo ospitato e revoca; nominativi, ruoli e perimetro locale; via libera agli inviti |
@@ -346,3 +346,5 @@ Unità di conteggio: criterio con esito distinto. Un sottocollaudo locale suppor
 **Blocco 4 — ricezione esterna superata.** Il titolare conferma ricezione del messaggio B4-R01 il 7 dicembre 2026 alle 13:29 ora italiana. Il criterio sui canali resta aperto per il modulo ospitato B4-M01. Aggiornata la verifica documentale su Netlify e Supabase. **4/6; 5 blocchi aperti.**
 
 **Blocco 4 — verifica B4-M01.** Il ticket ospitato compare una sola volta e risulta aperto, ma nella categoria Accesso e profilo. Passa l’invio generico; manca il riscontro ospitato nella categoria Privacy. Prova circoscritta B4-M02. Verifica giuridica aperta. **4/6; 5 blocchi aperti.**
+
+**Blocco 4 — 5/6.** B4-M02 riscontrato in sola lettura come ticket Privacy aperto nello staging. Prova dei canali superata insieme a B4-R01. Resta esclusivamente la verifica giuridica e l’approvazione di testi e conservazione. **5 blocchi aperti.**
