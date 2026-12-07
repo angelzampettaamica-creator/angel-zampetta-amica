@@ -1,6 +1,6 @@
 # Cancellazione account e diritto alla cancellazione
 
-**Stato.** Bozza per decisione del titolare e revisione legale. La cancellazione definitiva documentata riguarda esclusivamente l’account fittizio di collaudo nello staging. La chiusura dell’account interrompe il servizio. La decisione sui singoli dati segue gli artt. 5, 6 e 17 GDPR.
+**Stato.** Matrice operativa approvata dal titolare il 7 dicembre 2026. La validazione giuridica dei periodi di conservazione resta nel blocco 4 prima dell’uso con dati reali. La cancellazione definitiva documentata riguarda esclusivamente l’account fittizio di collaudo nello staging. La chiusura dell’account interrompe il servizio. La decisione sui singoli dati segue gli artt. 5, 6 e 17 GDPR.
 
 | Dati | Trattamento proposto | Motivazione |
 |---|---|---|
@@ -65,4 +65,4 @@ Per il ripristino completo, acquisire separatamente dump del database e di Auth,
 
 ## Collaudo ospitato del caso semplice
 
-Il titolare ha osservato diniego di un nuovo accesso con la credenziale usata prima della cancellazione: HTTP 400 e messaggio generico «Email o password non corrette». La finalizzazione precedente era stata verificata su Angel Test Ripristino: account Auth, identità, sessioni e notifiche di prova assenti; altri due account fittizi preservati. La Data API aveva respinto la vecchia sessione con HTTP 403 e codice 42501 e Realtime aveva negato B5-POST. Il flusso ospitato del caso senza dipendenze condivise è superato. Nessun altro collaudo necessario per questo caso. Resta decisione sulle regole sopra, ferma la verifica giuridica prima dell’uso con dati reali.
+Il titolare ha osservato diniego di un nuovo accesso con la credenziale usata prima della cancellazione: HTTP 400 e messaggio generico «Email o password non corrette». La finalizzazione precedente era stata verificata su Angel Test Ripristino: account Auth, identità, sessioni e notifiche di prova assenti; altri due account fittizi preservati. La Data API aveva respinto la vecchia sessione con HTTP 403 e codice 42501 e Realtime aveva negato B5-POST. Il flusso ospitato del caso senza dipendenze condivise è superato. Nessun altro collaudo necessario per questo caso. Il titolare ha approvato le regole operative sopra. Il blocco 5 è chiuso con 8 verifiche su 8; la validazione giuridica dei periodi resta nel blocco 4.
