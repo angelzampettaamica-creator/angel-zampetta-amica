@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+  <title>Contatto privacy e assistenza</title>
+  <script defer src="./contatto.js"></script>
+</head>
+<body>
+  <main>
+    <h1>Contatto privacy e assistenza</h1>
+    <p>Ambiente di prova. Usa solo dati inventati. Non inserire password, documenti o dati di terzi.</p>
+    <h2>Invia una richiesta</h2>
+    <form id="submit" method="post">
+      <label>Categoria <select name="category"><option value="privacy">Privacy</option><option value="assistenza">Assistenza</option></select></label>
+      <p><label>Messaggio <textarea name="message" minlength="10" maxlength="1500" required></textarea></label></p>
+      <div hidden><label>Lascia vuoto <input name="website" autocomplete="off" tabindex="-1"></label></div>
+      <button>Invia</button>
+    </form>
+    <p id="submitted" role="status"></p>
+    <h2>Leggi la risposta</h2>
+    <form id="read" method="post">
+      <label>Codice privato <input name="receipt" minlength="43" maxlength="43" autocomplete="off" required></label>
+      <button>Controlla</button>
+    </form>
+    <p id="answer" role="status"></p>
+  </main>
+</body>
+</html>

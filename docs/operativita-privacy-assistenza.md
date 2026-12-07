@@ -108,3 +108,23 @@ Per l’ultimo criterio occorre verificare la copertura contrattuale degli accou
 **Decisioni del titolare.** Scegliere l’opzione per il contatto esterno e approvare i testi e la matrice dei tempi dopo riscontro contrattuale e giuridico. Restano da fornire alla revisione i riferimenti dei contratti effettivi e i dati identificativi del titolare per la versione destinata agli utenti. Nessun dato personale va inserito nel repository di prova. Stato: 5/6, validazione aperta.
 
 [Netlify DPA](https://www.netlify.com/pdf/netlify-dpa.pdf) · [Supabase Terms](https://supabase.com/terms) · [Supabase DPA](https://supabase.com/legal/customer-resources/data-processing-addendum) · [Gmail consumer](https://support.google.com/policies/answer/9581826?hl=en) · [Garante, informativa e conservazione](https://www.garanteprivacy.it/web/guest/home/principi-fondamentali-del-trattamento)
+
+## Modulo senza account e testi per approvazione
+
+Il titolare approva come base il modulo senza account, Gmail per soli collaudi e i periodi proposti. Schema dedicato installato esclusivamente in Angel Test Ripristino. Test SQL sullo staging con dati fittizi e rollback: invio, diniego all’utente ordinario, risposta del fondatore, ritiro con codice, diniego per codice errato e limite di richieste. Handler e pagina sono nel ramo di prova; il test locale dell’handler usa risposte simulate. Nessun deploy del modulo.
+
+### Testo utente proposto
+
+**Contatto privacy e assistenza.** Puoi scrivere al titolare [identità e recapiti da completare] anche senza un account. Scegli una categoria e descrivi solo quanto serve. Non inserire password, documenti o informazioni di terzi nel modulo. Dopo l’invio riceverai un codice privato per consultare la risposta su questa pagina. Conservalo in un luogo sicuro. Chi possiede il codice può leggere la risposta. Se la tua richiesta richiede l'identificazione, il titolare indicherà una modalità proporzionata prima di comunicare dati personali. Il modulo non richiede un indirizzo email.
+
+**Finalità e conservazione.** I dati sono trattati per rispondere alle richieste di assistenza e di esercizio dei diritti, gestire le eventuali contestazioni e proteggere il modulo dagli abusi. La base giuridica va indicata per ciascuna finalità nella versione approvata. Il testo dei ticket ordinari è destinato a essere cancellato entro 90 giorni dalla chiusura. Il registro minimo delle richieste è destinato a essere conservato fino a 12 mesi dalla chiusura. Le copie manuali controllate ruotano entro 30 giorni. Per un obbligo specifico o una contestazione si conservano soltanto i dati necessari per il tempo motivato. I codici delle richieste chiuse scadono dopo 90 giorni. L’informativa completa deve indicare destinatari, trasferimenti pertinenti, diritti e modalità di reclamo.
+
+### Riscontri contrattuali e limiti
+
+Il connettore conferma la regione `eu-west-1` per il progetto Supabase di prova. Il DPA Supabase e quello Netlify prevedono garanzie per trasferimenti soggetti a restrizioni; i rispettivi elenchi e termini pubblici vanno collegati ai servizi effettivi. La regione del database non prova da sola la localizzazione dei log, del supporto o della rete di distribuzione. Non è stato possibile riscontrare i contratti effettivamente accettati nei due account, un eventuale accordo prevalente, né la valutazione dei trasferimenti concreta. Acquisire le versioni applicabili e documentare destinatari, finalità, Paesi e garanzie quando pertinenti, escludendo Gmail dalle richieste reali secondo la scelta approvata.
+
+### Preparazione del deploy privato
+
+La cartella del modulo è autonoma. Pubblicare `public` e usare `netlify/functions` dalla stessa base. Per il futuro collaudo HTTPS configurare, solo lato server, `B4_CONTACT_ORIGIN`, `B4_CONTACT_HMAC` e `B4_CONTACT_SERVICE_ROLE_KEY` del solo staging. Tenere disabilitati gli stessi segreti per contesti e deploy non autorizzati. L’operatore usa una sessione Supabase del fondatore per invocare `b4_contact_operator`: senza parametri legge la coda, con `p_id` e `p_reply` risponde e chiude. Non riportare dati personali nella risposta prima della verifica appropriata. Il modulo salva un hash del codice e un identificatore antispam derivato dall’IP; il codice si trasmette solo nel corpo POST e non viene conservato nel browser. Configurare una rimozione periodica dei ticket chiusi oltre 90 giorni prima dell’uso reale. La scadenza della lettura è implementata, il job di cancellazione fisica non è attivo.
+
+Stato finale del dossier: **5/6**, in attesa di riscontri degli account e validazione del testo. Nessuna apertura esterna.
