@@ -150,3 +150,23 @@ Il titolare conferma dal pannello proprietà del team, piano Free e team creato 
 Misure già previste per il modulo: HTTPS, nessun invio di email, accesso riservato al fondatore, password o allegati esclusi dalle istruzioni, codice memorizzato solo come hash e rimozione periodica dei ticket chiusi. Prima dell’approvazione occorre collegare le garanzie ai flussi effettivi, completare identità e recapiti del titolare e approvare i testi e la matrice di conservazione coerenti con le evidenze. Google per collaudi sintetici non è un impedimento per la soluzione operativa scelta.
 
 [Netlify Trust Center](https://www.netlify.com/trust-center/) · [Scheda federale storica Netlify](https://www.privacyshield.gov/ps/participant?id=a2zt00000008RhTAAU) · [DPA Supabase](https://supabase.com/legal/customer-resources/data-processing-addendum) · [Sub-responsabili Supabase](https://supabase.com/legal/customer-resources/subprocessor-list)
+
+## Testi per approvazione e riscontro sui trasferimenti — 7 dicembre 2026
+
+### Registro DPF e destinatari pertinenti
+
+Il registro corrente del Dipartimento del Commercio USA richiede JavaScript. L'accesso interattivo dall'ambiente di lavoro è stato rifiutato con HTTP 403. La scheda federale storica indica Netlify, Inc. attiva per dati non-HR ma mostra una data di rinnovo del 2024; il DPA vigente dichiara la partecipazione. Stato corrente e ambito della certificazione non confermati. Per il flusso effettivo, conservare l'evidenza del registro attivo oppure documentare l'applicabilità delle SCC del DPA e le misure richieste, con valutazione del trasferimento se pertinente.
+
+| Destinatari da mappare per il servizio | Evidenza | Limite dell’evidenza |
+|---|---|---|
+| Netlify Inc. (USA), rete di distribuzione, esecuzione della futura funzione di contatto, metadati tecnici | DPA §14. Nel Trust Center AWS è indicato per infrastruttura e Axiom per osservabilità, entrambi USA. | L’elenco globale non dimostra l’uso di ciascun subfornitore per il progetto. Confermare gli effettivi percorsi di funzione, supporto e log del piano Free. Il modulo applica il limite antispam sul proprio backend; nessuna integrazione Netlify Forms, Akismet o IA è necessaria al flusso progettato. |
+| Supabase Pte. Ltd. (controparte standard), autenticazione, database, Storage, ticket | Database di prova in Irlanda. Il DPA §12 prevede SCC ove applicabili. L’elenco del 12 ottobre 2026 identifica Supabase Inc. negli USA per il supporto, AWS negli USA come impresa di hosting e Cloudflare negli USA come impresa di hosting/CDN. Elenca separatamente servizi di monitoraggio come Sentry. | Paese dell’impresa e luogo di trattamento sono dati distinti. La configurazione e gli eventuali accessi remoti effettivi devono essere confermati; non attribuire al progetto tutti i subfornitori dell’elenco generale. |
+| jsDelivr; siti di mappa aperti dall’utente | Il frontend di prova usa jsDelivr per il caricamento della libreria; un browser che apre un link esterno contatta il relativo servizio. | Nel testo destinato agli utenti mantenere l’indicazione del CDN se presente nel build autorizzato; altrimenti rimuoverla solo dopo verifica del build. Gmail resta escluso dalla gestione delle richieste reali. |
+
+### Approvazione del titolare
+
+Se persona fisica, confermare nome e cognome completi e il recapito operativo pubblico per privacy e assistenza, in particolare l’URL del modulo senza account una volta autorizzato e qualsiasi recapito alternativo che si intende pubblicare. Se opera un ente, confermare denominazione legale e sede in luogo dei dati della persona fisica, oltre al recapito. Non inserire codice fiscale, documenti o indirizzi privati nel ramo di prova. Confermare un indirizzo postale solo se scelto per le comunicazioni o necessario secondo la validazione delle condizioni applicabili.
+
+I periodi concordati come base sono riportati nella bozza informativa: 90 giorni dalla chiusura per ticket ordinari, 12 mesi per il registro minimo e 30 giorni per la rotazione delle copie manuali controllate. La cancellazione a 90 giorni è configurata per il nuovo modulo sullo staging. Il job non gestisce registro, copie manuali o corrispondenza. Le eccezioni sono circoscritte alla durata dell’obbligo o della necessità probatoria documentata. I log API/Database Supabase Free sono distinti dai registri propri del titolare.
+
+[Registro DPF](https://www.dataprivacyframework.gov/list) · [DPA Netlify](https://www.netlify.com/pdf/netlify-dpa.pdf) · [Trust Center Netlify](https://www.netlify.com/trust-center/) · [Subfornitori Supabase, 12 ottobre 2026](https://supabase.com/legal/subprocessor-list/October-12-2026.pdf) · [DPA Supabase](https://supabase.com/legal/customer-resources/data-processing-addendum)
