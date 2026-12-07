@@ -204,3 +204,33 @@ Il titolare ha consultato direttamente il registro del Dipartimento del Commerci
 La verifica del flusso applicativo è documentata. Restano evidenze operative sui soli passaggi del fornitore che non sono osservabili nel codice, più approvazione dei testi con nominativo confermato e URL definitivo del modulo da inserire dopo autorizzazione. Il collaudo dei canali resta valido. Nessun deploy o nuovo servizio attivato.
 
 [Registro ufficiale DPF](https://www.dataprivacyframework.gov/list) · [DPA Netlify](https://www.netlify.com/pdf/netlify-dpa.pdf)
+
+## Domande ai fornitori e impedimento residuo
+
+La [guida Netlify Functions](https://docs.netlify.com/build/functions/configuration/) indica Ohio (USA) come impostazione predefinita per nuove Functions e riserva la scelta della regione ai piani indicati nella guida. Il modulo Angel usa una Function serverless, distinta dall’Edge Function usata come barriera della beta. Ohio è un riscontro sul valore predefinito dichiarato, non una misurazione di un modulo non ancora distribuito. Per Supabase la [documentazione delle regioni](https://supabase.com/docs/guides/platform/regions) conferma Irlanda per `eu-west-1` e distingue i dati primari dagli altri flussi. I DPA e gli elenchi pubblici sono già acquisiti; mancano i dati operativi sotto elencati.
+
+### Richiesta Netlify
+
+**Oggetto — Free plan: processing locations and recipients for CDN, Functions and support**
+
+Hello, we use a Netlify Free team for private staging and beta. We plan to use a standard Netlify Function (not an Edge Function) for a contact form that processes a short message and category and sends them to Supabase in `eu-west-1`. No Netlify Forms, analytics, AI or third-party log drains are planned. For this configuration, please confirm:
+
+1. The default execution region for the Function on Free, and the countries where CDN, Edge and Function data can be processed or accessed, including failover where applicable.
+2. Which legal entities or subprocessors receive IP addresses, request headers, request bodies, or platform/Function logs; whether bodies or headers are recorded by default; and the storage region, access locations and retention for each relevant log type.
+3. Which legal entities and countries are involved in support or operational remote access to customer data, and the transfer safeguard applicable to any relevant onward transfer. The EU–U.S. DPF status of Netlify Inc. has already been checked; please clarify the safeguard for downstream recipients or flows outside that scope.
+
+A service-specific table or a link to documentation that answers these points is sufficient. No upgrade or configuration change is requested.
+
+### Richiesta Supabase
+
+**Oggetto — Free project in eu-west-1: processing locations beyond primary data**
+
+Hello, our Free project Angel Test Ripristino is in `eu-west-1` (Ireland). The planned service uses Postgres/Data API, Auth, Storage, Realtime and Cron. We already have the applicable DPA, subprocessor list and public plan retention for API/database logs. For this configuration, please confirm:
+
+1. Which legal entities and countries are involved in storing or remotely accessing data outside the primary region, specifically for API, Auth, Storage and Realtime logs, diagnostics, support and operational incident response.
+2. Which subprocessors in the public list are actually used for these flows, and what categories they can receive, for example IP, request metadata, identifiers or customer content. Please distinguish normal operation from support access on request and relevant failover.
+3. What transfer mechanism applies to each relevant onward transfer and where we can find its scope or documented safeguards.
+
+A service-specific table or a documentation link is sufficient. No upgrade or configuration change is requested.
+
+Canali ufficiali: [assistenza Netlify](https://docs.netlify.com/manage/support/overview/) e [assistenza Supabase](https://supabase.com/support). Le richieste sono predisposte e non inviate. La verifica giuridica continua a dipendere da risposte esterne e dall'approvazione dei testi. Nessun nuovo collaudo del blocco 4 richiesto.
