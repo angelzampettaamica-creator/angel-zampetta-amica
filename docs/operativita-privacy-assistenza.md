@@ -190,3 +190,17 @@ I testi da approvare sono [informativa privacy](../privacy.html), [condizioni di
 Approvare la versione completa solo dopo il riscontro del meccanismo e dell'ambito dei trasferimenti effettivi. L'approvazione dei testi e l'autorizzazione alla pubblicazione sono decisioni distinte. Stato **5/6**, nessuna pubblicazione.
 
 [Netlify Trust Center](https://www.netlify.com/trust-center/) · [EUCSoft, riscontro supplementare](https://eucsoft.com/en/vendors/netlify/) · [Registro ufficiale DPF](https://www.dataprivacyframework.gov/list)
+
+## DPF ufficiale e flussi del modulo — riscontro del 7 dicembre 2026
+
+Il titolare ha consultato direttamente il registro del Dipartimento del Commercio USA. Netlify, Inc. risulta Active Participant per EU–U.S. DPF, Non-HR Data, certificazione iniziale 13 febbraio 2020 e prossimo rinnovo 17 dicembre 2026. Evidenza ufficiale acquisita tramite il titolare e coerente con il DPA Netlify §14. La data indicata è quella di rinnovo, non una conferma anticipata del rinnovo stesso. Per il trasferimento diretto a Netlify usare il DPF solo per dati e destinatari coperti. Controllo successivo programmato per la mattina del 18 dicembre, ora italiana.
+
+| Flusso | Evidenza acquisita | Limite da rispettare prima dell'uso reale |
+|---|---|---|
+| Browser → futura funzione Netlify | La pagina di prova carica solo script propri e mantiene le chiamate sullo stesso origin. L’handler riceve messaggio e categoria all’invio, o il codice per consultare la risposta. Usa l’IP tecnico fornito dalla piattaforma per derivare la chiave antispam. | Il modulo non è pubblicato; non è possibile verificare su traffico reale i nodi di esecuzione, i log di piattaforma e i subfornitori effettivamente coinvolti. Il DPF di Netlify non si estende automaticamente a tutti i soggetti della filiera. |
+| Funzione → Supabase staging | Il codice ha un unico endpoint a valle nel progetto Angel Test Ripristino in Irlanda. Passa categoria e messaggio all’invio, hash del codice e chiave antispam derivata, senza inoltrare l’IP in chiaro nel payload. Nessuna chiamata a Gmail nel modulo. Configurazione SQL verificata: RPC anonima negata, ruolo server abilitato, zero ticket del nuovo modulo e job di rimozione attivo. | Documentare eventuali accessi da paesi terzi per supporto, osservabilità e subfornitori; applicare la valutazione pertinente quando si usano SCC. L'elenco pubblico dei subfornitori non attribuisce ciascun servizio al singolo account. |
+| Ritiro risposta e uso dello staging esistente | Il codice del ticket resta nella sessione del richiedente; al backend si usa un hash. Il pannello logico di gestione consente la risposta solo al fondatore. Lo staging applicativo è distinto dal nuovo modulo; eventuali dipendenze del sito, come jsDelivr, vanno valutate sul build distribuito. | Confermare la modalità operativa proporzionata di verifica dell'identità quando si esercitano diritti e la politica dei registri prima di trattare richieste reali. |
+
+La verifica del flusso applicativo è documentata. Restano evidenze operative sui soli passaggi del fornitore che non sono osservabili nel codice, più approvazione dei testi con nominativo confermato e URL definitivo del modulo da inserire dopo autorizzazione. Il collaudo dei canali resta valido. Nessun deploy o nuovo servizio attivato.
+
+[Registro ufficiale DPF](https://www.dataprivacyframework.gov/list) · [DPA Netlify](https://www.netlify.com/pdf/netlify-dpa.pdf)
