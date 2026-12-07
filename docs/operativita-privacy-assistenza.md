@@ -45,3 +45,24 @@ Il titolare ha confermato che agirà personalmente come titolare del trattamento
 Per il collaudo esterno usare un messaggio fittizio con oggetto «Collaudo blocco 4 — recapito privacy e assistenza», da un mittente distinto, senza allegati o dati di terzi. Registrare solo invio, ricezione e presa in carico. Tenere separata la prova del modulo autenticato. La verifica preliminare resta distinta dalla validazione giuridica e dall’approvazione dei testi e della conservazione.
 
 [GDPR, artt. 5, 6, 12–14, 17, 28, 44 e seguenti](https://eur-lex.europa.eu/eli/reg/2016/679/oj) · [DSA, artt. 14, 16, 17 e 19](https://eur-lex.europa.eu/eli/reg/2022/2065/oj) · [Garante, linee guida sul tracciamento](https://www.garanteprivacy.it/web/guest/home/docweb/-/docweb-display/docweb/9677876) · [Google, condizioni sul trattamento dei dati](https://admin.google.com/terms/apps/8/2/en/dpa_terms.html)
+
+## Recapito approvato e prova di ricezione
+
+Il titolare ha approvato la Gmail dedicata come recapito unico. L'indirizzo è stato comunicato in sede operativa. L'approvazione individua il recapito per il collaudo; la validazione per l'uso con dati reali resta parte della verifica giuridica.
+
+Per Gmail consumer si applicano i Termini di servizio e l'Informativa sulla privacy Google. L'addendum Cloud Data Processing è legato ai servizi e accordi contemplati e non risulta acquisito per questa casella. Prima dell'uso operativo documentare il ruolo di Google per questo flusso, i trasferimenti eventuali e, se Google opera come responsabile per conto del titolare, il relativo accordo ai sensi dell'art. 28 GDPR. Non è stato attivato alcun servizio.
+
+Prova predisposta: da una casella distinta e senza sessione Angel, inviare alla casella approvata un messaggio con oggetto «Collaudo blocco 4 — ricezione esterna» e corpo «Messaggio fittizio di collaudo. Nessun dato personale nel contenuto. Codice B4-R01.». Nella casella Angel verificare la ricezione e registrare presa in carico con il solo codice. Il modulo ospitato va verificato separatamente con un ticket fittizio autenticato. Nessuna prova è contabilizzata prima dell'esito.
+
+## Riscontro preliminare sui criteri di conservazione
+
+| Voce | Criterio da validare | Prova o decisione mancante |
+|---|---|---|
+| Presa in carico e rimozione operativa | Obiettivo interno di rimozione entro 7 giorni dalla verifica della richiesta, salvi casi motivati; termine di risposta distinto | Verificare che informativa e procedura distinguano i due termini e indichino eccezioni specifiche |
+| Prenotazioni attive e controversie | Solo dati indispensabili; riesami proposti rispettivamente ogni 30 e 90 giorni; fine conservazione al cessare della necessità o del vincolo | Identificare i campi che lo storico mantiene, la base e il criterio di scadenza per ogni eccezione |
+| Log, registro e backup | Proposte: log ordinari 30 giorni, registro minimo 12 mesi, backup controllati 30 giorni | Riscontrare durate effettive dei fornitori, rotazione delle copie e rimozione dei riferimenti identificativi |
+| Casella di progetto | Svincolare il contenuto della posta dal registro minimo e definirne un termine distinto per categoria e finalità | Approvare il termine della corrispondenza e verificare la procedura di rimozione. In Gmail la normale eliminazione sposta nel Cestino fino a 30 giorni, salvo eliminazione definitiva anticipata. |
+
+Riportare nell'informativa i periodi o i criteri validati, con fornitori effettivi e basi documentate. I termini sopra sono proposte tecniche e non risultano approvati per l'uso reale.
+
+[Condizioni per Gmail consumer e servizi aziendali](https://support.google.com/policies/answer/9581826?hl=en) · [Eliminazione e Cestino Gmail](https://support.google.com/mail/answer/7401?hl=it) · [GDPR, artt. 5, 12, 13 e 28](https://eur-lex.europa.eu/eli/reg/2016/679/oj)
