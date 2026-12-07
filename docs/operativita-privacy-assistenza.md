@@ -75,3 +75,9 @@ Riportare nell'informativa i periodi o i criteri validati, con fornitori effetti
 - La conformità dei testi e dei termini resta aperta fino a verifica delle evidenze contrattuali, dei flussi effettivi e delle scadenze documentate. La ricezione del messaggio fittizio verifica il funzionamento del recapito.
 
 [Netlify DPA](https://www.netlify.com/pdf/netlify-dpa.pdf/) · [Supabase DPA](https://supabase.com/legal/customer-resources/data-processing-addendum) · [Backup Supabase Free](https://supabase.com/kb/faqs/platform/free-plan-backups)
+
+### B4-M01 — verifica della categoria
+
+Il messaggio ospitato B4-M01 è presente una sola volta nello staging, aperto e associato a un utente. La categoria registrata è Accesso e profilo (`accesso`), senza prenotazione collegata. L’invio dal modulo è verificato; per il collaudo Privacy serve una prova distinta selezionando esplicitamente Privacy, codice B4-M02. Conservare solo esiti e codici nel registro.
+
+Per la validazione giuridica sottoporre a un’unica revisione le bozze già censite e le evidenze sui fornitori: termini effettivi degli account e trasferimenti, qualificazione della casella consumer, tempi di log, backup, posta e ticket, criteri per le eccezioni. Il titolare approva i testi e i periodi soltanto dopo aver risolto i punti applicabili. La scelta del recapito per il collaudo non approva automaticamente il trattamento della corrispondenza reale.
