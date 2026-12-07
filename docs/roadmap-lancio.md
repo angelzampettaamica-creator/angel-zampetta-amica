@@ -342,3 +342,5 @@ Unità di conteggio: criterio con esito distinto. Un sottocollaudo locale suppor
 **Blocco 4 — 3/6.** Il titolare conferma gestione personale di privacy e assistenza. Gmail dedicata proposta; restano recapito, collaudo dei canali e validazione giuridica. [Verifica preliminare](operativita-privacy-assistenza.md#verifica-preliminare-del-blocco-4--7-dicembre-2026). **5 blocchi aperti.**
 
 **Blocco 4 — 4/6.** Il titolare approva la casella Gmail dedicata come recapito unico. Verificate le condizioni pubbliche di Gmail consumer e predisposta la prova fittizia; invio e ricezione ancora da verificare. Validazione per dati reali e criteri di conservazione aperti. **5 blocchi aperti.**
+
+**Blocco 4 — ricezione esterna superata.** Il titolare conferma ricezione del messaggio B4-R01 il 7 dicembre 2026 alle 13:29 ora italiana. Il criterio sui canali resta aperto per il modulo ospitato B4-M01. Aggiornata la verifica documentale su Netlify e Supabase. **4/6; 5 blocchi aperti.**

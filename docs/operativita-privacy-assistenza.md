@@ -66,3 +66,12 @@ Prova predisposta: da una casella distinta e senza sessione Angel, inviare alla 
 Riportare nell'informativa i periodi o i criteri validati, con fornitori effettivi e basi documentate. I termini sopra sono proposte tecniche e non risultano approvati per l'uso reale.
 
 [Condizioni per Gmail consumer e servizi aziendali](https://support.google.com/policies/answer/9581826?hl=en) · [Eliminazione e Cestino Gmail](https://support.google.com/mail/answer/7401?hl=it) · [GDPR, artt. 5, 12, 13 e 28](https://eur-lex.europa.eu/eli/reg/2016/679/oj)
+
+## Esiti e riscontri documentali — 7 dicembre 2026
+
+- B4-R01: ricezione esterna confermata dal titolare alle 13:29, ora italiana. Registrato il solo codice e l'esito.
+- B4-M01: baseline staging in sola lettura, zero richieste corrispondenti. L’utente fittizio inserisce nella categoria Privacy «Collaudo fittizio del modulo privacy. Codice B4-M01.» dalla pagina Assistenza dello staging privato. Verificare riscontro UI e riga sul solo database di prova. Il codice non identifica una richiesta effettiva di cancellazione.
+- Netlify: il DPA pubblicato contempla il contratto self-service ove applicabile. Conservare evidenza del contratto dell’account effettivo, della versione applicabile e dei trasferimenti. Supabase: DPA pubblico individuato; verificare copertura per il progetto e l’account effettivi. La documentazione Free esclude il backup giornaliero automatico gestito; i backup effettivamente creati e le scadenze dei log e delle copie vanno verificati separatamente. La bozza non deve attribuire un backup gestito al Free. Gmail consumer resta da qualificare per l'uso con dati reali.
+- La conformità dei testi e dei termini resta aperta fino a verifica delle evidenze contrattuali, dei flussi effettivi e delle scadenze documentate. La ricezione del messaggio fittizio verifica il funzionamento del recapito.
+
+[Netlify DPA](https://www.netlify.com/pdf/netlify-dpa.pdf/) · [Supabase DPA](https://supabase.com/legal/customer-resources/data-processing-addendum) · [Backup Supabase Free](https://supabase.com/kb/faqs/platform/free-plan-backups)
