@@ -29,3 +29,19 @@ Bozza operativa per il ramo di prova. Compilare i campi tra parentesi quadre e f
 **Registro minimo:** riferimento, categoria, data di ricezione, scadenza, verifica identità eseguita sì/no, assegnatario, stato, esito, eccezione e scadenza, data di chiusura. Conservare separatamente gli eventuali riferimenti personali necessari e limitare gli accessi.
 
 [Riferimento GDPR, artt. 12–14, 17, 19, 28, 33–34 e 44 e seguenti](https://eur-lex.europa.eu/legal-content/IT/TXT/?uri=CELEX%3A32016R0679) · [Procedura di cancellazione](cancellazione-account-gdpr.md) · [Sessione finale](sessione-finale-pre-lancio.md)
+
+## Verifica preliminare del blocco 4 — 7 dicembre 2026
+
+Il titolare ha confermato che agirà personalmente come titolare del trattamento e gestirà privacy e assistenza. La casella Gmail dedicata è proposta, in attesa di identificazione esatta, conferma del tipo di account e collaudo. Nessun recapito reale inserito nel repository. La prova tecnica su staging ha verificato invio, isolamento del ticket e rollback. Restano il riscontro del modulo ospitato e la ricezione del messaggio fittizio dall’esterno.
+
+| Testo recuperato | Esito preliminare e prove da acquisire |
+|---|---|
+| [Informativa](../privacy.html) | Integrare identità e recapiti del titolare, finalità e basi distinte anche per Solidale e beta, durata o criteri per categoria, e destinatari effettivi. La bozza cita GitHub Pages: ricostruire hosting effettivo per ciascun ambiente, includendo Netlify dove usato, Supabase, eventuali CDN e casella operativa. Verificare ruoli, contratti applicabili, subfornitori e trasferimenti. Documentare il bilanciamento se si usa il legittimo interesse. Controllare i flussi indiretti e l’art. 14 ove pertinente. |
+| [Condizioni](../condizioni.html) e [Community](../community.html) | Confermare gestore e recapiti. Far qualificare il servizio e l’eventuale applicabilità del DSA a Solidale, incluse segnalazione e motivazione delle decisioni. Verificare gli obblighi applicabili alle dimensioni e al modello effettivi. |
+| [Procedura di cancellazione](cancellazione-account-gdpr.md) e [informativa beta](beta-privata-10-giorni.md) | Riconciliare la matrice di cancellazione con lo storico effettivamente conservato e distinguere i tempi operativi dai tempi effettivi di log, backup e posta. Motivare i periodi, verificare cancellazione e ripristino, completare i campi della beta solo con dati approvati. |
+| Memoria del browser | Inventariare sessione, cache e risorse offline. Verificare finalità ed esenzione per gli strumenti tecnici. Eventuali strumenti non necessari richiedono valutazione prima dell’attivazione. |
+| Recapito Gmail | Accertare se l’account è personale o Workspace e quali condizioni si applicano concretamente. Verificare ruolo del fornitore e, se tratta per conto del titolare, termini ex art. 28 e trasferimenti ove pertinenti. Usare il recapito per dati reali solo dopo tale verifica. |
+
+Per il collaudo esterno usare un messaggio fittizio con oggetto «Collaudo blocco 4 — recapito privacy e assistenza», da un mittente distinto, senza allegati o dati di terzi. Registrare solo invio, ricezione e presa in carico. Tenere separata la prova del modulo autenticato. La verifica preliminare resta distinta dalla validazione giuridica e dall’approvazione dei testi e della conservazione.
+
+[GDPR, artt. 5, 6, 12–14, 17, 28, 44 e seguenti](https://eur-lex.europa.eu/eli/reg/2016/679/oj) · [DSA, artt. 14, 16, 17 e 19](https://eur-lex.europa.eu/eli/reg/2022/2065/oj) · [Garante, linee guida sul tracciamento](https://www.garanteprivacy.it/web/guest/home/docweb/-/docweb-display/docweb/9677876) · [Google, condizioni sul trattamento dei dati](https://admin.google.com/terms/apps/8/2/en/dpa_terms.html)
