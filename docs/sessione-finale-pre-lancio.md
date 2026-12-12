@@ -85,3 +85,13 @@ Usare solo lo [staging privato](https://endearing-capybara-2a31b9.netlify.app/) 
 Lettura in sola lettura del 12 dicembre 2026: 15.947.443 byte PostgreSQL, 2 oggetti Storage per 211.645 byte da metadati, 0 bucket pubblici, 2 account Auth esistenti. Rispetto alla baseline: +671.744 byte PostgreSQL e +211.645 byte in Storage. Questa differenza misura lo spazio nel tempo, non il consumo attribuibile alla sessione. Gli account esistenti non equivalgono a utenti attivi mensili. Il saldo Netlify precedentemente riportato di 209 crediti non è una lettura corrente.
 
 [Chrome Android](https://support.google.com/chrome/answer/9658361?co=GENIE.Platform%3DAndroid) · [Safari iPhone](https://support.apple.com/en-ie/guide/iphone/iphea86e5236/27/ios/27) · [Utilizzo Netlify](https://docs.netlify.com/manage/billing/billing-for-credit-based-plans/monitor-usage-for-credit-based-plans/) · [Utilizzo Supabase](https://supabase.com/docs/guides/platform/manage-your-usage/egress)
+
+### Android Honor — esito e correzione manifest
+
+Verificati su dispositivo fisico: accesso, scorciatoia Home, autenticazione Custode Test, consultazione prenotazioni, offline e ripresa. Chrome segnala PWA non installabile. I risultati positivi non vanno ripetuti. Il criterio Android resta parziale per la prova di installazione nativa.
+
+Il 401 già osservato senza cookie è coerente con Netlify Private. Il markup non includeva `crossorigin="use-credentials"`: il caricamento del manifest protetto richiede l’attributo anche sullo stesso origin. Correzione sul ramo di prova, da distribuire esclusivamente sul Netlify privato. Verificare solo manifest HTTP 200 con sessione Netlify, 401 senza sessione, risposte delle icone e comando Installa su Chrome Android. Se il manifest continua a fallire, distinguere cookie/sessione dalla configurazione PWA prima di qualsiasi altra modifica. Non allentare Private e non aggiungere bypass per gli asset.
+
+Consumi iniziali comunicati dal titolare: Netlify 194,2 crediti; Supabase staging egress 0,003 GB e 4 utenti attivi mensili. Resta la rilevazione finale e il tempo di assistenza. I consumi iniziali sono quelli riportati dal titolare, senza nuovo traffico di prova.
+
+[Requisiti del manifest autenticato](https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps/Manifest)
