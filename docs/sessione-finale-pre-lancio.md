@@ -73,3 +73,15 @@ Usare esclusivamente `angel-chiusura-test@example.invalid` in Angel Test Riprist
 ```
 
 Per l’operatore: verificare tipo consentito e trigger prima di inserire i marcatori. Le prove ospitate e la decisione sulle eccezioni ai dati condivisi restano aperte. Nessun costo o invito; database originale intatto.
+
+## Blocco 6 — collaudo fisico e lettura dei consumi
+
+Usare solo lo [staging privato](https://endearing-capybara-2a31b9.netlify.app/) e gli account fittizi esistenti. I test automatizzati Chromium/WebKit e la baseline sono già acquisiti. Rimangono i tre riscontri della roadmap.
+
+1. **Android (Chrome).** Aprire il sito in una scheda normale e accedere con un account fittizio. Menu ⋮ → Aggiungi a schermata Home → Installa, se offerto. Avviare dall’icona, aprire Area personale → Prenotazioni e una scheda fittizia esistente, verificando leggibilità e navigazione senza modifiche. Spegnere temporaneamente la rete, verificare che lo stato offline sia comprensibile e che nessun dato riservato venga servito dalla cache; riattivare la rete e verificare la ripresa. Annotare se il sistema propone soltanto un collegamento. Non forzare un nuovo deploy per simulare un aggiornamento già verificato in CI.
+2. **iPhone (Safari).** Usare un iPhone già disponibile o prestato, con il titolare del team alla tastiera e senza condividere credenziali. Aprire lo stesso sito in Safari → Condividi → Aggiungi alla schermata Home → Apri come app web, se presente. Ripetere solo il breve percorso di lettura e offline/ripresa. Nessun App Store o servizio a pagamento. Se non è disponibile un iPhone, la verifica fisica resta aperta.
+3. **Consumi.** Prima e dopo la sessione rilevare piano, periodo e crediti Netlify da Usage & billing → Credit balance, tagliando dati non pertinenti; nell'organizzazione Supabase → Usage selezionare il progetto di prova per egress e verificare gli utenti attivi nel periodo. Quando disponibile registrare anche l’aggregato dell’organizzazione che consuma la quota. Annotare minuti effettivi di supporto. Se i contatori sono arrotondati o si aggiornano a intervalli, registrare «nessuna variazione visibile» o «aggiornamento in attesa» e non dedurre traffico zero. Nessun carico artificiale.
+
+Lettura in sola lettura del 12 dicembre 2026: 15.947.443 byte PostgreSQL, 2 oggetti Storage per 211.645 byte da metadati, 0 bucket pubblici, 2 account Auth esistenti. Rispetto alla baseline: +671.744 byte PostgreSQL e +211.645 byte in Storage. Questa differenza misura lo spazio nel tempo, non il consumo attribuibile alla sessione. Gli account esistenti non equivalgono a utenti attivi mensili. Il saldo Netlify precedentemente riportato di 209 crediti non è una lettura corrente.
+
+[Chrome Android](https://support.google.com/chrome/answer/9658361?co=GENIE.Platform%3DAndroid) · [Safari iPhone](https://support.apple.com/en-ie/guide/iphone/iphea86e5236/27/ios/27) · [Utilizzo Netlify](https://docs.netlify.com/manage/billing/billing-for-credit-based-plans/monitor-usage-for-credit-based-plans/) · [Utilizzo Supabase](https://supabase.com/docs/guides/platform/manage-your-usage/egress)
